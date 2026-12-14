@@ -2840,6 +2840,7 @@ aside { white-space: pre-line }
   --linen:linear-gradient(#0003,#0003),var(--fabric);
   position:absolute; inset:0; overflow:hidden; touch-action:none;
 }
+.folderView.closing {pointer-events:none}
 .folderOpen #pages {clip-path:none}
 .folderOpen #pages .icon {translate:0 var(--upperShift)}
 .folderOpen #pages .belowFolder, .folderOpen #dock {translate:0 var(--lowerShift)}
@@ -2850,7 +2851,6 @@ aside { white-space: pre-line }
 .folderOpen #dock img {-webkit-box-reflect:none}
 .folderOpen .search {opacity:.32; translate:0 var(--upperShift)}
 .folderPanel {
-  --panelShift:var(--upperShift);
   position:absolute; top:var(--split); width:100%; height:var(--depth);
   background:var(--linen); box-shadow:inset 0 3px 9px #000b,inset 0 -2px 6px #0006,0 0 0 1px #fff6;
   transform-origin:top;
@@ -2859,7 +2859,7 @@ aside { white-space: pre-line }
   content:""; position:absolute; left:var(--tip); top:-12px; width:26px; height:13px;
   transform:translateX(-50%); clip-path:polygon(50% 0,100% 100%,0 100%); background:var(--linen);
 }
-.above .folderPanel {--panelShift:0px; transform-origin:bottom}
+.above .folderPanel {transform-origin:bottom}
 .above .folderPanel:before {top:calc(100% - 1px); transform:translateX(-50%) rotate(180deg)}
 .folderPanel input {
   display:block; width:288px; height:30px; margin:6px auto 2px; padding:0 2px;
@@ -2873,10 +2873,15 @@ aside { white-space: pre-line }
 .folderApps {display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:88px; padding:0 7px}
 .folderApps .icon {font-weight:500}
 @media (prefers-reduced-motion:no-preference) {
-  #pages .icon, #dock, #dock .icon {transition:translate .23s ease-out, opacity .23s ease-out}
-  .folderPanel {animation:folderOpen .23s ease-out}
+  #pages .icon, #dock, #dock .icon, #pages .search {
+    transition:translate .42s cubic-bezier(.25,.1,.25,1), opacity .42s ease, filter .42s ease;
+  }
+  .folderPanel {animation:folderOpen .42s cubic-bezier(.25,.1,.25,1) both}
+  .closing .folderPanel {animation-name:folderClose}
   @keyframes folderOpen {from {translate:0 calc(0px - var(--panelShift)); scale:1 0; opacity:.4}}
+  @keyframes folderClose {to {translate:0 calc(0px - var(--panelShift)); scale:1 0; opacity:.4}}
 }
+@media (prefers-reduced-motion:reduce) {.folderView.closing {display:none}}
 </style>
   <main>
     <div id="phone">
@@ -7626,7 +7631,12 @@ springboard = (() => {
   function closeFolder() {
     if (!opened) return;
     opened.field.blur();
-    opened.overlay.remove();
+    const overlay = opened.overlay;
+    overlay.classList.add("closing");
+    overlay.addEventListener("animationend", e => {
+      if (e.target === overlay.firstChild) overlay.remove();
+    });
+    setTimeout(() => overlay.remove(), 500);
     desktop.classList.remove("folderOpen");
     desktop.style.removeProperty("--upperShift");
     desktop.style.removeProperty("--lowerShift");
@@ -7652,6 +7662,7 @@ springboard = (() => {
     overlay.style.setProperty("--tip", (41.5+79*(index%4))+"px");
     overlay.style.setProperty("--split",top+"px");
     overlay.style.setProperty("--depth",height+"px");
+    overlay.style.setProperty("--panelShift", (above ? 0 : top-seam)+"px");
     field.value = folder.name;
     field.readOnly = !editing();
     field.onfocus = () => field.select();

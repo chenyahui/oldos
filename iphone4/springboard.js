@@ -63,7 +63,12 @@ springboard = (() => {
   function closeFolder() {
     if (!opened) return;
     opened.field.blur();
-    opened.overlay.remove();
+    const overlay = opened.overlay;
+    overlay.classList.add("closing");
+    overlay.addEventListener("animationend", e => {
+      if (e.target === overlay.firstChild) overlay.remove();
+    });
+    setTimeout(() => overlay.remove(), 500);
     desktop.classList.remove("folderOpen");
     desktop.style.removeProperty("--upperShift");
     desktop.style.removeProperty("--lowerShift");
@@ -89,6 +94,7 @@ springboard = (() => {
     overlay.style.setProperty("--tip", (41.5+79*(index%4))+"px");
     overlay.style.setProperty("--split",top+"px");
     overlay.style.setProperty("--depth",height+"px");
+    overlay.style.setProperty("--panelShift", (above ? 0 : top-seam)+"px");
     field.value = folder.name;
     field.readOnly = !editing();
     field.onfocus = () => field.select();
