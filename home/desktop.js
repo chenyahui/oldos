@@ -118,7 +118,8 @@ document.addEventListener("click", (e) => {
   if (messages[action]) {
     const [title, body] = messages[action];
     find("dialog span").textContent = title;
-    find("dialog p").textContent = body;
+    find("#dialog-message").textContent = body;
+    find("#about-repository").hidden = action !== "about";
     dialog.showModal();
     chime();
     return;

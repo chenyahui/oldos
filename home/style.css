@@ -334,6 +334,11 @@ dialog p {
   margin: 24px;
   white-space: pre-line;
 }
+#about-repository a {
+  display: inline;
+  color: navy;
+  text-decoration: underline;
+}
 dialog > button {
   width: 90px;
   margin-bottom: 14px;
