@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <link rel="stylesheet" href="../power.css" />
+  <title>iPhone 4</title>
+  <link rel="stylesheet" href="style.css" />
+  <main>
+    <div id="phone">
+      <button id="power" aria-label="锁定屏幕"></button>
+      <button id="mute" aria-label="静音"></button
+      ><button class="volume" aria-label="提高音量"></button
+      ><button class="volume down" aria-label="降低音量"></button>
+      <div class="glass"></div>
+      <div class="lens"></div>
+      <div class="ear"></div>
+      <div id="screen">
+        <div id="desktop" inert>
+          <div id="pages"></div>
+          <div id="dots"></div>
+          <div id="dock"></div>
+        </div>
+        <section id="app" inert hidden></section>
+        <div id="lock">
+          <header></header>
+          <footer>
+            <div id="track">
+              <span aria-hidden="true">滑动来解锁</span>
+              <button id="slide" aria-label="滑动来解锁">
+                <svg width="32" height="24" viewBox="0 0 32 24" aria-hidden="true">
+                  <path fill="currentColor" d="M1 8h16V1l14 11-14 11v-7H1Z" />
+                </svg>
+              </button>
+            </div>
+          </footer>
+        </div>
+        <div id="bar">
+          <i></i>中国移动
+          <svg width="15" height="12" viewBox="0 0 16 13">
+            <path
+              fill="currentColor"
+              d="M0 4Q8 -3 16 4L14.2 6Q8 .8 1.8 6ZM3 7.3Q8 3 13 7.3L11.2 9.3Q8 6.6 4.8 9.3ZM6 10.6Q8 9 10 10.6L8 13Z"
+            /></svg
+          ><strong></strong><span>100%</span><b></b>
+        </div>
+        <button id="callBar" hidden></button>
+        <aside hidden></aside>
+      </div>
+      <button id="home" aria-label="主屏幕"></button>
+    </div>
+  </main>
+  <script src="../webview.js"></script>
+  <script src="../power.js" data-system="phone"></script>
+  <script src="music.js"></script>
+  <script src="videos.js"></script>
+  <script src="stocks.js"></script>
+  <script src="compass.js"></script>
+  <script src="main.js"></script>
+  <script src="interactions.js"></script>
+  <script src="springboard.js"></script>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="../power.css" />
+  <title>Macintosh • 1984</title>
+  <link rel="stylesheet" href="style.css" />
+  <section id="screen" aria-label="Macintosh desktop">
+    <canvas id="texture"></canvas>
+    <nav></nav>
+    <div id="windows"></div>
+    <div id="menu" hidden></div>
+  </section>
+  <script src="icons.js"></script>
+    <script src="../power.js" data-system="classic"></script>
+  <script src="finder.js"></script>
+  <script src="apps.js"></script>
+  <script>
+    // The original single-button desktop uses the menu bar for editing.
+    document.addEventListener("contextmenu", (event) => event.preventDefault());
+  </script>
+</html>

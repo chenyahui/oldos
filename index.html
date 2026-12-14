@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OldOS · 经典操作系统收藏馆</title>
+    <link rel="icon" href="home/pc.svg" />
+    <link rel="stylesheet" href="home/style.css" />
+    <script defer src="home/devices.js"></script>
+    <script defer src="home/desktop.js"></script>
+  </head>
+  <body>
+    <aside aria-label="桌面">
+      <button data-action="open">
+        <img src="home/pc.svg" alt="" /><span>我的电脑</span>
+      </button>
+      <button data-action="about">
+        <img src="home/folder.svg" alt="" /><span>关于 OldOS</span>
+      </button>
+      <button data-action="bin">
+        <img src="home/bin.svg" alt="" /><span>回收站</span>
+      </button>
+    </aside>
+    <main class="raised" aria-label="系统收藏馆">
+      <header>
+        <img src="home/pc.svg" alt="" />OldOS - 经典系统收藏馆
+        <div class="controls">
+          <button class="raised" data-action="min" aria-label="最小化"></button>
+          <button
+            class="raised"
+            data-action="zoom"
+            aria-label="最大化"
+          ></button>
+          <button class="raised" data-action="close" aria-label="关闭">
+            ×
+          </button>
+        </div>
+      </header>
+      <nav>
+        <button data-menu="file">文件(F)</button>
+        <button data-menu="view">查看(V)</button>
+        <button data-menu="help">帮助(H)</button>
+      </nav>
+      <section class="inset">
+        <div class="intro">
+          <h1><img src="home/flag.svg" alt="" />Old<span>OS</span></h1>
+          <p>单击图标，进入你想体验的系统</p>
+        </div>
+        <div class="systems">
+          <a
+            href="Macintosh/index.html"
+            data-tip="打开 Finder，探索黑白像素桌面"
+          >
+            <canvas id="mac" width="120" height="100"></canvas>
+            <strong>Macintosh</strong><small>1984</small>
+          </a>
+          <a href="winxp/index.html" data-tip="打开开始菜单，试试画图和记事本">
+            <canvas id="xp" width="120" height="100"></canvas>
+            <strong>Windows XP</strong><small>2001</small>
+          </a>
+          <a
+            href="osx-Leopard/index.html"
+            data-tip="从 Dock 启动应用，在 Finder 中浏览文件"
+          >
+            <canvas id="leopard" width="120" height="100"></canvas>
+            <strong>Mac OS X Leopard</strong><small>2007</small>
+          </a>
+          <a
+            href="iphone4/index.html"
+            data-tip="向右滑动解锁，体验拟物化的主屏幕"
+          >
+            <canvas id="phone" width="120" height="100"></canvas>
+            <strong>iPhone 4</strong><small>2010</small>
+          </a>
+        </div>
+      </section>
+      <div class="status"><span id="tip">就绪</span></div>
+    </main>
+    <footer>
+      <button class="raised" data-menu="start">
+        <img src="home/flag.svg" alt="" />开始
+      </button>
+      <button class="raised" data-action="task">
+        <img src="home/pc.svg" alt="" />OldOS
+      </button>
+      <div class="tray">
+        <button data-action="sound" aria-label="关闭提示音" aria-pressed="true">
+          <svg viewBox="0 0 20 18" width="21" shape-rendering="crispEdges">
+            <path stroke="black" fill="gold" d="M1 6h4l6-5v16l-6-5H1z" />
+            <path stroke="white" d="M2 7h4l4-4" />
+            <path stroke="black" fill="none" d="M13 6q4 3 0 6m2-9q7 6 0 12" />
+          </svg>
+        </button>
+        <time></time>
+      </div>
+    </footer>
+    <div id="menu" class="raised" hidden></div>
+    <dialog class="raised">
+      <header>
+        <span></span>
+        <div class="controls">
+          <button class="raised" data-action="ok" aria-label="关闭对话框">
+            ×
+          </button>
+        </div>
+      </header>
+      <p></p>
+      <button class="raised" data-action="ok">确定</button>
+    </dialog>
+  </body>
+</html>

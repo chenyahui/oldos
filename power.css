@@ -1,0 +1,71 @@
+#machine {
+  position:absolute; inset:0; z-index:2147483647; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  background:#000; color:white; font:14px Arial,sans-serif; user-select:none;
+}
+#machine button {color:inherit; font:inherit; background:none; border:0; cursor:pointer}
+#machine.classic {background:repeating-conic-gradient(#000 0 25%,white 0 50%) 0 0/2px 2px; font:15px Chicago; color:black}
+#machine.classic svg {background:white; box-shadow:0 0 0 4px white}
+#machine .greeting {background:white; border:1px solid; opacity:1}
+#machine .greeting {padding:23px 30px; box-shadow:0 0 0 3px white,0 0 0 5px black}
+#machine.leopard {background:#d2d2d2; color:#808080}
+#machine.phone svg {color:#eee; filter:drop-shadow(0 0 6px #fff3)}
+#machine .rotor {position:absolute; top:69%; width:30px; height:30px; border-radius:50%; background:conic-gradient(transparent,currentColor); mask:radial-gradient(transparent 37%,black 40%), repeating-conic-gradient(black 0 10deg,transparent 10deg 30deg); mask-composite:intersect; animation:machineSpin 1s steps(12) infinite}
+#machine[data-phase=stop] .rotor {top:48%}
+@keyframes machineSpin {to {transform:rotate(360deg)}}
+#machine.xp {font-family:Tahoma,Arial,sans-serif}
+#machine .xp-mark {font:bold min(13vw,67px)/1 Arial; letter-spacing:-.065em}
+#machine .xp-mark img {display:block; width:1.7em; margin:0 0 .14em 1.85em}
+#machine .xp-mark small {display:block; font-size:.29em; letter-spacing:-.04em}
+#machine .xp-mark>sup {font-size:.56em; color:#ef6324; vertical-align:top}
+#machine .marquee {margin:55px 0; width:155px; height:17px; padding:2px; border:2px solid #aaa; border-radius:6px; overflow:hidden}
+#machine .marquee i {display:block; width:8px; height:100%; background:linear-gradient(#1732ae,#7699ff,#1835bd); box-shadow:10px 0 #385cd6,20px 0 #385cd6; animation:machineLoad 1.12s linear infinite}
+@keyframes machineLoad {from{transform:translateX(-34px)} to{transform:translateX(155px)}}
+#machine.xp:is([data-phase=welcome],[data-phase=locked]) {background:radial-gradient(ellipse at 10% 15%,#a5c4fa,#5a7edc 48%); border-block:12vh solid #00309c; box-shadow:inset 0 2px #c8e4ff,inset 0 -2px #efab59}
+#machine.xp em {font:bold italic clamp(22px,4vw,44px) sans-serif; text-shadow:3px 3px #2249a4}
+@media (prefers-reduced-motion:reduce) {#machine .rotor,#machine .marquee i {animation:none}}
+@media (prefers-reduced-motion:no-preference) {
+  #machine.classic[data-phase=happy] svg {animation:happyMac .24s steps(4,end)}
+  @keyframes happyMac {from {clip-path:inset(0 0 100%)} to {clip-path:inset(0)}}
+  #machine.phone svg {animation:appleLight .5s ease-out}
+  @keyframes appleLight {from {opacity:.12}}
+}
+
+#machine[data-phase=locked] button:focus:not(:focus-visible) {outline:none}
+#machine.classic[data-phase=locked] .greeting {display:grid; justify-items:center; gap:18px; min-width:260px}
+#machine.classic button {border:1px solid; padding:3px 18px; outline:2px solid; outline-offset:2px}
+#machine.classic button:active {background:black; color:white}
+#machine .xp-login {
+  display:grid; grid-template-columns:1fr 1fr; width:100%; align-items:center;
+  gap:clamp(14px,3vw,48px); text-shadow:2px 2px 3px #234895; font-size:clamp(14px,2vw,20px);
+}
+#machine .xp-login:before {
+  content:""; position:absolute; inset:20% 50% 20% auto; width:2px;
+  background:linear-gradient(transparent,#fff9,transparent);
+}
+#machine .xp-login>div {text-align:right}
+#machine .xp-login strong {display:block; font:bold clamp(24px,4vw,44px) Arial; letter-spacing:-.06em; margin-bottom:16px}
+#machine .xp-login sup {color:#ff812c; font-size:.6em; letter-spacing:-.04em}
+#machine .xp-login button {
+  display:flex; gap:12px; align-items:center; width:min(300px,44vw); padding:9px; border-radius:8px;
+  background:linear-gradient(90deg,#1243ad,transparent); text-shadow:inherit;
+}
+#machine .xp-login button img {border:2px solid white; border-radius:6px; box-shadow:1px 2px 4px #163576}
+#machine .xp-login button:is(:hover,:focus-visible) img {border-color:#ffce48}
+@media(max-width:540px) {
+  #machine .xp-login button {flex-direction:column; background:linear-gradient(#1243ad,transparent)}
+}
+#machine.leopard[data-phase=locked] {
+  background:linear-gradient(#10152d38,#0005),url(osx-Leopard/assets/Aurora.jpg) center/cover;
+  font:14px "Lucida Grande",sans-serif; color:#242424;
+}
+#machine .mac-login {
+  display:grid; justify-items:center; gap:10px; width:min(90%,390px); padding:26px;
+  background:linear-gradient(#fffffff5,#d5d5d5ef); border:1px solid #fff9; border-radius:10px;
+  box-shadow:0 16px 40px #0009; text-shadow:0 1px white;
+}
+#machine .mac-login svg {width:48px; height:48px; color:#686868; filter:drop-shadow(0 1px white)}
+#machine .mac-login strong {font-size:26px; font-weight:400; letter-spacing:-1px}
+#machine .mac-login button {display:grid; justify-items:center; gap:5px; padding:8px 24px; border-radius:8px; text-shadow:inherit}
+#machine .mac-login button:is(:hover,:focus-visible) {background:#4687db33; box-shadow:inset 0 0 0 1px #4481d2}
+#machine .mac-login small {color:#555}
