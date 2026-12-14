@@ -5,14 +5,123 @@ springboard = (() => {
   const grids = all("#pages .grid:not(.search)");
   const buttons = all("#desktop .icon");
   const ids = buttons.map(b => +b.dataset.id);
-  let order = read("iconOrder", ids);
-  if (!Array.isArray(order) || order.length !== ids.length || !ids.every(i => order.includes(i))) order = ids;
+  const containers = [...grids, dock];
+  const tools = {name:"工具", apps:[14,13,16,17,10]};
+  const layout = loadLayout();
+
+  function loadLayout() {
+    const stored = read("iconOrder", null);
+    // Older versions stored two fixed pages followed by four Dock entries.
+    if (Array.isArray(stored) && stored.length === ids.length && ids.every(id => stored.includes(id)))
+      return [stored.slice(0,16), stored.slice(16,22), stored.slice(22)];
+    const rows = stored?.pages;
+    if (Array.isArray(rows) && rows.length === 3 &&
+        rows.every((row,i) => Array.isArray(row) && row.length <= (i === 2 ? 4 : 16))) {
+      const items = rows.flat();
+      const valid = items.every(item => ids.includes(item) ||
+        (typeof item?.name === "string" && Array.isArray(item.apps) &&
+         item.apps.length >= 2 && item.apps.length <= 12));
+      const apps = items.flatMap(item => item?.apps ?? item);
+      if (valid && apps.length === ids.length && ids.every(id => apps.includes(id))) return rows;
+    }
+    const rest = ids.filter(i => !tools.apps.includes(i));
+    return [rest.slice(0,16), [tools,...rest.slice(16,-4)], rest.slice(-4)];
+  }
+
+  function folderIcon(folder) {
+    const button = document.createElement("button");
+    button.className = "icon folder";
+    button.setAttribute("aria-label", folder.name + "，文件夹");
+    button.innerHTML = '<span class="miniatures"></span><span class="folderLabel"></span>';
+    for (const id of folder.apps.slice(0,9))
+      button.firstChild.append(buttons[id].querySelector("img").cloneNode());
+    button.lastChild.textContent = folder.name;
+    return button;
+  }
+  let opened;
   function arrange() {
-    order.forEach((id, i) => (i < 16 ? grids[0] : i < 22 ? grids[1] : dock).append(buttons[id]));
+    containers.forEach((container,i) => {
+      container.replaceChildren(...layout[i].map(item => item.apps ? folderIcon(item) : buttons[item]));
+    });
+    if (opened) positionIcons();
+    tick();
+  }
+  function commit() {
+    arrange();
+    save("iconOrder",{pages:layout});
   }
   arrange();
 
-  let press, edgeTimer;
+  function positionIcons() {
+    const {row,index} = opened;
+    const end = 4 * (Math.floor(index/4) + 1);
+    if (row !== 2) {
+      [...grids[row].children].forEach((button,i) => button.classList.toggle("belowFolder", i>=end));
+    }
+    containers[row].children[index].classList.add("folderAnchor");
+  }
+  function closeFolder() {
+    if (!opened) return;
+    opened.field.blur();
+    opened.overlay.remove();
+    desktop.classList.remove("folderOpen");
+    desktop.style.removeProperty("--upperShift");
+    desktop.style.removeProperty("--lowerShift");
+    desktop.querySelectorAll(".folderAnchor,.belowFolder").forEach(b => b.classList.remove("folderAnchor","belowFolder"));
+    opened = null;
+    pages.inert = dock.inert = $("#dots").inert = false;
+    swiped = false;
+  }
+  function openFolder(folder) {
+    const row = layout.findIndex(items => items.includes(folder));
+    const index = layout[row].indexOf(folder);
+    const height = 36 + Math.ceil(folder.apps.length/4)*88;
+    const above = row === 2;
+    // Leave part of the Dock visible when the last row moves up.
+    const seam = above ? 391 : 108+88*Math.floor(index/4);
+    const top = above ? seam-height : Math.min(seam,412-height);
+    desktop.style.setProperty("--upperShift", (top-seam)+"px");
+    desktop.style.setProperty("--lowerShift", (top+height-seam)+"px");
+    const overlay = document.createElement("div");
+    overlay.className = "folderView" + (above ? " above" : "");
+    overlay.innerHTML = '<div class="folderPanel"><input aria-label="文件夹名称" maxlength="18"><div class="folderApps"></div></div>';
+    const panel = overlay.firstChild, field = panel.firstChild;
+    overlay.style.setProperty("--tip", (41.5+79*(index%4))+"px");
+    overlay.style.setProperty("--split",top+"px");
+    overlay.style.setProperty("--depth",height+"px");
+    field.value = folder.name;
+    field.readOnly = !editing();
+    field.onfocus = () => field.select();
+    field.onkeydown = e => { if (e.key==="Enter" && !e.isComposing) field.blur(); };
+    field.onblur = () => {
+      const name = field.value.trim() || folder.name;
+      field.value = name;
+      if (name === folder.name) return;
+      folder.name = name;
+      commit();
+    };
+    panel.lastChild.append(...folder.apps.map(id => buttons[id]));
+    opened = {folder,overlay,field,top,height,row,index};
+    positionIcons();
+    desktop.classList.add("folderOpen");
+    pages.inert = dock.inert = $("#dots").inert = true;
+    desktop.append(overlay);
+    tick();
+  }
+  function locate(button) {
+    const source = button.closest(".folderApps") ? opened.folder.apps : layout[containers.indexOf(button.parentElement)];
+    const from = [...button.parentElement.children].indexOf(button);
+    return {source, from, item:source[from]};
+  }
+  desktop.onclick = e => {
+    const b = e.target.closest(".icon");
+    if (opened && e.target.closest(".folderView") && !e.target.closest(".folderPanel")) return closeFolder();
+    if (!b || (e.detail && swiped && pages.contains(b))) return;
+    if (b.classList.contains("folder")) openFolder(locate(b).item);
+    else if (!editing()) launch(+b.dataset.id);
+  };
+
+  let press, edgeTimer, mergeTimer;
   const editing = () => desktop.classList.contains("editing");
   const scale = () => screen.getBoundingClientRect().width / 320;
   const available = () => lock.hidden && !$("#shutdown,.alarm-alert");
@@ -20,9 +129,10 @@ springboard = (() => {
     if (!press) return;
     clearTimeout(press.timer);
     clearTimeout(edgeTimer);
+    clearTimeout(mergeTimer);
     press.ghost?.remove();
     press.button.classList.remove("lifted");
-    desktop.querySelector(".destination")?.classList.remove("destination");
+    desktop.querySelector(".destination")?.classList.remove("destination","grouping");
     press = null;
   }
   function lift() {
@@ -31,6 +141,7 @@ springboard = (() => {
     swipe = null;
     swiped = true;
     desktop.classList.add("editing");
+    if (opened) opened.field.readOnly = false;
     const r = p.button.getBoundingClientRect();
     p.dx = (r.left - p.x) / scale();
     p.dy = (r.top - p.y) / scale();
@@ -48,6 +159,16 @@ springboard = (() => {
     const left = (x-rect.left)/scale(), top = (y-rect.top)/scale();
     p.ghost.style.left = left+p.dx+"px";
     p.ghost.style.top = top+p.dy+"px";
+    const column = Math.max(0,Math.min(3,Math.floor((left-2)/79)));
+    const rowAt = start => Math.max(0,Math.min(3,Math.floor((top-start)/88)));
+    if (opened) {
+      const {top:y,height,folder} = opened;
+      if (top >= y-5 && top <= y+height+5 && left>=0 && left<=320) {
+        target(p, folder.apps, Math.min(folder.apps.length-1,rowAt(y+36)*4+column));
+        return;
+      }
+      closeFolder();
+    }
     const edge = left < 13 && page === 2 ? 1 : left > 307 && page === 1 ? 2 : 0;
     if (edge !== p.edge) {
       clearTimeout(edgeTimer);
@@ -57,18 +178,36 @@ springboard = (() => {
         moveIcon(x,y);
       }, 480);
     }
-    const column = Math.max(0,Math.min(3,Math.floor(left/80)));
-    const row = Math.max(0,Math.min(3,Math.floor((top-24)/88)));
-    p.to = top >= 390 ? 22+column : Math.min(21,(page-1)*16+row*4+column);
-    if (left<0 || left>320 || top<20 || top>480) p.to = p.from;
-    desktop.querySelector(".destination")?.classList.remove("destination");
-    if (p.from!==p.to) buttons[order[p.to]].classList.add("destination");
+    if (left<0 || left>320 || top<20 || top>480 || (!page && top<390))
+      return target(p,null);
+    const inDock = top >= 390;
+    const list = layout[inDock ? 2 : page-1];
+    const slot = inDock ? column : rowAt(25)*4+column;
+    const centerY = inDock ? 429 : 61+88*Math.floor(slot/4);
+    const centered = Math.abs(left-41.5-79*column)<26 && Math.abs(top-centerY)<26;
+    target(p,list,Math.min(slot,list.length),centered && slot<list.length);
+  }
+  function target(p,list,index,centered=false) {
+    if (p.list===list && p.index===index && p.centered===centered) return;
+    clearTimeout(mergeTimer);
+    desktop.querySelector(".destination")?.classList.remove("destination","grouping");
+    Object.assign(p,{list,index,centered,merge:false});
+    const item = list?.[index];
+    if (item == null || item===p.item) return;
+    const container = containers[layout.indexOf(list)] || $(".folderApps");
+    const button = container.children[index];
+    button.classList.add("destination");
+    if (!centered || p.item.apps || !layout.includes(list) || item.apps===p.source || item.apps?.length>=12) return;
+    mergeTimer = setTimeout(() => {
+      p.merge = true;
+      button.classList.add("grouping");
+    },350);
   }
   desktop.addEventListener("pointerdown", e => {
     const button = e.target.closest(".icon");
     if (!e.isPrimary || e.button || !button || button.closest(".search") || !available()) return;
     clearPress();
-    press = {button, id:e.pointerId, x:e.clientX, y:e.clientY, from:order.indexOf(+button.dataset.id)};
+    press = {button, id:e.pointerId, x:e.clientX, y:e.clientY, ...locate(button)};
     if (editing()) {
       lift();
       e.stopPropagation();
@@ -79,19 +218,52 @@ springboard = (() => {
   },true);
   desktop.addEventListener("pointermove",e => {
     if (press?.id !== e.pointerId) return;
-    if (press.ghost) moveIcon(e.clientX,e.clientY);
+    if (press.ghost) {
+      if (Math.hypot(e.clientX-press.x,e.clientY-press.y)>5*scale()) press.moved = true;
+      moveIcon(e.clientX,e.clientY);
+    }
     else if (Math.hypot(e.clientX-press.x,e.clientY-press.y)>7*scale()) clearPress();
   },true);
   function drop(e) {
     if (press?.id !== e.pointerId) return;
-    const {from,to,ghost} = press;
+    const {source,from,item,list,index,merge,ghost,moved} = press;
     clearPress();
-    if (!ghost || e.type!=="pointerup" || from===to) return;
-    order = order.slice();
-    if ((from>=22)!==(to>=22)) [order[from],order[to]]=[order[to],order[from]];
-    else order.splice(to,0,order.splice(from,1)[0]);
-    arrange();
-    save("iconOrder",order);
+    if (!ghost || e.type!=="pointerup") return;
+    if (!moved) {
+      if (item.apps) openFolder(item);
+      return;
+    }
+    if (!list || (list===source && index===from)) return;
+    const dest = list[index];
+    if (list === source && opened) {
+      source.splice(from,1);
+      source.splice(index,0,item);
+      commit();
+      $(".folderApps").replaceChildren(...source.map(id => buttons[id]));
+      return;
+    }
+    const parent = layout.find(row => row.some(entry => entry.apps===source));
+    let folder;
+    if (merge) {
+      folder = dest.apps ? dest : {name:"文件夹",apps:[dest]};
+      folder.apps.push(item);
+      list[index] = folder;
+      source.splice(from,1);
+    } else if (list!==source && (list.length === (list===layout[2] ? 4 : 16) ||
+        (dest!=null && !parent && (source===layout[2] || list===layout[2])))) {
+      // A full page has no spare slot. Swap only when that cannot nest folders.
+      const slot = Math.min(index,list.length-1);
+      if (parent && list[slot].apps) return toast("请拖到空位或应用上");
+      [source[from],list[slot]] = [list[slot],item];
+    } else {
+      source.splice(from,1);
+      list.splice(index,0,item);
+    }
+    if (parent && source.length===1)
+      parent[parent.findIndex(entry => entry.apps===source)] = source[0];
+    closeFolder();
+    commit();
+    if (folder) openFolder(folder);
   }
   desktop.addEventListener("pointerup",drop,true);
   desktop.addEventListener("pointercancel",drop,true);
@@ -279,19 +451,34 @@ springboard = (() => {
     homeTimer=null;
     if ($("#notifications")) { closeCenter(); return true; }
     if ($("#recentTray")) { closeTray(); return true; }
+    if (opened) { clearPress(); closeFolder(); return true; }
     if (editing()) { clearPress(); desktop.classList.remove("editing"); swiped=false; return true; }
     return false;
   }
   function reset() {
     dismiss();
+    closeFolder();
+    desktop.classList.remove("editing");
+    swiped = false;
     clearPress();
   }
   window.addEventListener("keydown", e => {
-    if (!$("#recentTray,#notifications") && !editing()) return;
+    if (!$("#recentTray,#notifications") && !editing() && !opened) return;
     if (e.key==="Escape") dismiss();
+    else if (opened) {
+      if (["ArrowLeft","ArrowRight"].includes(e.key)) e.stopImmediatePropagation();
+      return;
+    }
     else if (editing() && ["ArrowLeft","ArrowRight"].includes(e.key)) go(page+(e.key==="ArrowLeft"?-1:1));
     else if (e.key==="Enter" || e.key==="Tab" || e.key===" ") return;
     e.stopImmediatePropagation();
   },true);
-  return {record, reset, dismiss, pressHome};
+  function origin(id) {
+    if (buttons[id].isConnected) return buttons[id].getBoundingClientRect();
+    for (const [i,row] of layout.entries()) {
+      const index = row.findIndex(item => item.apps?.includes(id));
+      if (index>=0) return containers[i].children[index].getBoundingClientRect();
+    }
+  }
+  return {record, reset, dismiss, pressHome, origin};
 })();

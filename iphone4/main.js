@@ -148,10 +148,6 @@ pages.onpointerup = pages.onpointercancel = pages.onlostpointercapture = (e) => 
   const turn = e.type === "pointerup" && (Math.abs(dx) >= 100 || flick);
   go(turn ? page - Math.sign(dx) : page);
 };
-desktop.onclick = (e) => {
-  let b = e.target.closest(".icon");
-  if (b && !desktop.classList.contains("editing") && (!e.detail || !swiped || !pages.contains(b))) launch(+b.dataset.id);
-};
 const pad = (n) => String(n).padStart(2, "0"),
   showTime = (h,m,lockScreen=false) => (read("h24",true)?pad(h):(lockScreen?"":h<12?"上午":"下午")+(h%12||12))+":"+pad(m),
   time = (d,locked=false) => showTime(d.getHours(),d.getMinutes(),locked),
@@ -368,15 +364,14 @@ $("#home").onclick = () => {
 };
 function launch(i, initialNumber = "") {
   clickSound("open");
+  const r = springboard?.origin(i) ?? desktop.getBoundingClientRect();
   springboard?.record(i);
   cleanup?.();
   cleanup = null;
   active = i;
   app.className = "";
   app.hidden = false;
-  let b = $('#desktop [data-id="' + i + '"]'),
-    r = b.getBoundingClientRect(),
-    s = app.getBoundingClientRect();
+  const s = app.getBoundingClientRect();
   app.style.transformOrigin =
     Math.min(90,Math.max(10,((r.left + r.width / 2 - s.left) / s.width) * 100)) +
     "% " +
@@ -596,55 +591,6 @@ function reminders() {
   };
   draw();
 }
-function calendar() {
-  let date = new Date();
-  function draw() {
-    let y = date.getFullYear(),
-      m = date.getMonth(),
-      first = new Date(y, m, 1).getDay(),
-      count = new Date(y, m + 1, 0).getDate();
-    app.innerHTML =
-      nav("日历", "<button>今天</button>") +
-      `<div class="calendar"><div class="month"><button>◀</button>${y}年${
-        m + 1
-      }月<button>▶</button></div><div class="days">${[..."日一二三四五六"]
-        .map((x) => "<b>" + x + "</b>")
-        .join("")}${"<span></span>".repeat(first)}${Array.from(
-        { length: count },
-        (_, i) =>
-          '<button class="' +
-          (date.getDate() === i + 1
-            ? "current"
-            : new Date(y, m, i + 1).toDateString() === new Date().toDateString()
-            ? "today"
-            : "") +
-          '">' +
-          (i + 1) +
-          "</button>"
-      ).join("")}</div><p>${m + 1}月${date.getDate()}日　${week(
-        date
-      )}</p><p>无日程</p></div>`;
-    $("nav button").onclick = () => {
-      date = new Date();
-      draw();
-    };
-    all(".month button").forEach(
-      (b, i) =>
-        (b.onclick = () => {
-          date = new Date(y, m + (i ? 1 : -1), 1);
-          draw();
-        })
-    );
-    all(".days button").forEach(
-      (b) =>
-        (b.onclick = () => {
-          date.setDate(+b.textContent);
-          draw();
-        })
-    );
-  }
-  draw();
-}
 const alarms = read("alarms", []);
 const tones = ["马林巴琴", "木琴", "声纳", "钟声", "无"];
 const alarmIcon = '<path d="M6 8Q1 7 6 3Q10 0 12 3M20 3Q23 0 27 3Q31 7 26 8" fill="currentColor"/><circle cx="16" cy="18" r="12"/><path d="M16 9v9H9"/>';
@@ -731,9 +677,7 @@ document.addEventListener("pointerdown", () => {
   if (alarms.some(a => a.enabled || a.snoozed)) enableSound();
 }, {once:true});
 
-// Five visible rows, with the selected value centered under the glass.
-function timePicker(container, h, m, duration = false) {
-  const half = !duration && !read("h24", true);
+function pickerWheels(container, onChange) {
   const frame = document.createElement("div");
   frame.className = "time-picker";
   container.append(frame);
@@ -756,10 +700,12 @@ function timePicker(container, h, m, duration = false) {
     col.onscroll = () => {
       const next = current();
       if (next === selected) return;
-      if (selected !== undefined) clickSound("tick");
+      const changed = selected !== undefined;
+      if (changed) clickSound("tick");
       selected = next;
       col.setAttribute("aria-valuenow", next);
-      col.setAttribute("aria-valuetext", values[next]);
+      col.setAttribute("aria-valuetext", col.children[next].textContent);
+      if (changed) onChange?.();
     };
     col.onkeydown = e => {
       if (!["ArrowUp","ArrowDown","Home","End"].includes(e.key)) return;
@@ -788,6 +734,12 @@ function timePicker(container, h, m, duration = false) {
     set(start);
     return current;
   }
+  return wheel;
+}
+// Five visible rows, with the selected value centered under the glass.
+function timePicker(container, h, m, duration = false) {
+  const half = !duration && !read("h24", true);
+  const wheel = pickerWheels(container);
   const ampm = half && wheel("上午或下午", ["上午","下午"], +(h >= 12));
   const hour = wheel("小时", Array.from({length: half ? 12 : 24}, (_, i) => half ? i+1 : i),
     half ? (h+11)%12 : h, duration ? "小时" : "");

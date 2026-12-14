@@ -241,6 +241,7 @@ main {
   top: 132px;
   left: 31px;
   overflow: hidden;
+  overflow: clip; /* Focusing a control must not scroll the entire phone. */
   background: black;
   box-shadow: 0 0 0 2px #151515, 0 0 0 4px #000;
 }
@@ -813,49 +814,6 @@ form input {
 }
 .row img {
   width: 30px;
-}
-.calendar {
-  color: #353e4f;
-  background: #fff;
-  height: 416px;
-}
-.month {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: linear-gradient(white, #bcc5d1);
-  font-size: 20px;
-  font-weight: bold;
-  padding: 8px 15px;
-}
-.month button {
-  width: 35px;
-}
-.days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  background: #c4ceda;
-}
-.days button {
-  height: 43px;
-  background: linear-gradient(#edf0f5, #c6ced9);
-  font: bold 23px Arial;
-  text-shadow: 0 1px white;
-  box-shadow: inset 0 1px white, 1px 1px #999;
-  border: 1px solid #abb3bf;
-}
-.days .today,
-.days .current {
-  background: #8898af;
-  color: white;
-  text-shadow: 0 -1px #444;
-}
-.days .current {
-  background: linear-gradient(#7ac3fe, #1279e3);
-}
-.calendar p {
-  padding: 0 13px;
 }
 #alarm-status { width: 13px; height: 14px; margin-left: auto }
 #bar #alarm-status:not([hidden]) + span { margin-left: 0 }
@@ -2204,7 +2162,7 @@ textarea:focus-visible {
 /* SpringBoard */
 #desktop .icon:not(.search .icon), #home, #bar, .gripCenter {touch-action:none; -webkit-touch-callout:none}
 #desktop.editing #pages, #desktop.editing #dock {touch-action:none}
-#desktop.editing .grid:not(.search) .icon, #desktop.editing #dock .icon,
+#desktop.editing .folderApps .icon, #desktop.editing .grid:not(.search) .icon, #desktop.editing #dock .icon,
 .removing .icon {animation:wiggle .145s ease-in-out infinite alternate; transform-origin:50% 43%}
 #desktop.editing .icon:nth-child(even),.removing .icon:nth-child(even) {animation-delay:-.12s!important}
 #desktop.editing .icon:nth-child(3n) {animation-duration:.17s!important}
@@ -2214,9 +2172,12 @@ textarea:focus-visible {
 #screen .floatingIcon {position:absolute; z-index:6; transform:scale(1.15); opacity:.88; pointer-events:none; filter:drop-shadow(0 4px 8px #000a)}
 #desktop.editing #dots button:first-child {opacity:.12; pointer-events:none}
 #home {touch-action:manipulation}
-#recentTray, #notifications {
-  --linen:repeating-linear-gradient(0deg,#ffffff09 0 1px,#0001 1px 2px,transparent 2px 4px),
+#screen {
+  --linen:var(--fabric);
+  --fabric:repeating-linear-gradient(0deg,#ffffff09 0 1px,#0001 1px 2px,transparent 2px 4px),
     repeating-linear-gradient(90deg,#0001 0 1px,#fff1 1px 2px,transparent 2px 5px),url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNzMiIGhlaWdodD0iMTczIj48ZmlsdGVyIGlkPSJnIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc2IiBudW1PY3RhdmVzPSIzIiBzdGl0Y2hUaWxlcz0ic3RpdGNoIi8+PC9maWx0ZXI+PHBhdGggZmlsdGVyPSJ1cmwoI2cpIiBvcGFjaXR5PSIuMzIiIGQ9Ik0wIDBIMTczVjE3M0gweiIvPgo=),#424650;
+}
+#recentTray, #notifications {
   position:absolute; inset:0; z-index:7; text-shadow:0 1px 1px #111;
 }
 #screen.switching :is(#desktop,#app,#bar) {translate:0 -92px; transition:translate .24s ease-out}
@@ -2746,6 +2707,176 @@ aside { white-space: pre-line }
 .compass section button[aria-pressed=true]:after {content:"✓";float:right}
 .compass section label {margin-top:10px}
 .compass section input {width:191px;border:0;text-align:right;color:#355686}
+
+/* iOS 6 Calendar, 320 x 480 points */
+#app.calendar { background:white; color:#111 }
+#app.calendar:not([hidden]) ~ #lock[hidden] ~ #bar {background:linear-gradient(#566f90,#3d597c);color:#cdd9e8}
+.calendar nav,.cal-toolbar {
+  color:white; position:relative; z-index:2; height:44px; padding:0 5px;
+  background:linear-gradient(#c4d0df,#98abc4 41%,#586f94);
+  border-bottom:1px solid #3c5476; box-shadow:inset 0 1px #fff6,0 1px 2px #0003;
+  text-shadow:0 -1px 1px #334665;font-weight:600;
+}
+.calendar nav>span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:160px}
+.calendar nav div {flex:none}
+.calendar nav button,.cal-toolbar button {
+  height:29px; min-width:48px; padding:0 8px; border:1px solid #40516c;
+  border-radius:6px; box-shadow:0 1px #fff5,inset 0 1px 2px #0002;
+  background:linear-gradient(#b0bfd4,#748eaf 50%,#607da2 51%,#405e89);
+  font:600 12px "Helvetica Neue",sans-serif; color:white; text-shadow:inherit;
+}
+.calendar nav .cal-plus {min-width:33px;font:900 26px/24px Arial; padding:0;vertical-align:middle}
+.calendar nav .cal-ok {background:linear-gradient(#94b0f1,#4875d7 49%,#3062d1 50%,#426cd3)}
+.calendar nav button:disabled {opacity:.45;filter:grayscale(.8)}
+.cal-toolbar {display:flex;align-items:center;border-top:1px solid #475773;box-shadow:0 -1px 2px #0003,inset 0 1px #fff5;background:linear-gradient(#b7c6d8,#8fa4c0 45%,#597397);padding-left:6px}
+.cal-toolbar>button {min-width:44px}
+.cal-toolbar div {display:flex;position:absolute;left:78px}
+.cal-toolbar div button {width:55px;border-radius:0;background:linear-gradient(#fff2,#3f577e44);border-color:#516683;border-right:0}
+.cal-toolbar div button:first-child {border-radius:6px 0 0 6px}
+.cal-toolbar div button:last-child {border-radius:0 6px 6px 0;border-right:1px solid #516683}
+.cal-toolbar div .active {background:linear-gradient(#a2b1c9,#58749c 72%,#435e86);box-shadow:inset 0 1px 3px #20385b99,0 1px #fff4}
+.cal-body {height:372px;display:flex;flex-direction:column;overflow:hidden}
+.cal-heading,.cal-week {color:#555;text-align:center;text-shadow:0 1px white}
+.cal-heading {display:flex;align-items:center;justify-content:space-between;font:bold 22px/34px Arial,sans-serif;background:linear-gradient(#fafafb,#dcdce1);flex:none}
+.cal-heading button {font-size:0;line-height:0;width:52px;height:34px;display:flex;align-items:center;justify-content:center}
+.cal-heading button:before {content:"";border-block:7.5px solid transparent;border-right:12px solid #384556;filter:drop-shadow(0 1px white)}
+.cal-heading button:last-child:before {transform:scaleX(-1)}
+.cal-week {display:grid;grid-template-columns:repeat(7,1fr);font:500 10px/10px Arial;background:linear-gradient(#dcdce1,#cdccd1);padding-bottom:2px;height:10px;flex:none}
+.cal-grid {touch-action:none;display:grid;grid-template-columns:repeat(7,1fr);background:linear-gradient(#e4e4e8,#cbcad0);box-shadow:0 2px 5px #0005;z-index:1;flex:none}
+.cal-grid button {
+  height:44px;position:relative;font:bold 24px/42px Arial,sans-serif;
+  color:#364254;text-shadow:0 1px #fffd; padding-bottom:2px;
+  box-shadow:inset 1px 1px #ffffffbc,1px 1px #a8a8b0;
+  border-top:1px solid #aaaab2;border-left:1px solid #aaaab2;
+}
+.cal-grid button:nth-child(7n+1) {border-left:0}
+.cal-grid .cal-muted {color:#9297a1}
+.cal-grid .cal-today,.cal-grid .cal-selected {color:white;text-shadow:0 -1px 1px #26384e;border-color:#263f61}
+.cal-grid .cal-today {background:#758ba8;box-shadow:inset 0 1px 5px 1px #1f3b60}
+.cal-grid .cal-selected {background:linear-gradient(#7fb7f4,#408fdf 49%,#0075e5 50%,#0070e0);box-shadow:inset 0 1px #fff7,inset 0 -1px #104990}
+.cal-grid .cal-today.cal-selected {box-shadow:inset 0 1px 6px 1px #12376a}
+.cal-busy:after {content:"";position:absolute;bottom:4px;left:calc(50% - 2px);width:4px;height:4px;background:currentColor;border-radius:50%}
+.calendar :is(.cal-agenda,.cal-hours,.cal-form,.time-picker>div) {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.cal-agenda {position:relative;flex:1;background:repeating-linear-gradient(white 0 48px,#ddd 48px 49px)}
+.cal-empty {color:#ccc;text-align:center;font-size:20px;line-height:49px;margin-top:147px}
+.cal-grid+.cal-agenda .cal-empty {margin-top:49px}
+.cal-grid:has(:nth-child(36))+.cal-agenda .cal-empty {margin-top:0}
+.cal-day+.cal-agenda {flex:0 0 auto;max-height:98px}
+.cal-agenda h4 {background:linear-gradient(#8998a7,#b7c3cc);color:white;text-shadow:0 -1px #647181;margin:0;padding:2px 8px;position:sticky;top:0}
+.cal-event {display:flex;align-items:center;gap:7px;width:100%;height:49px;background:white;border-bottom:1px solid #ddd;padding:0 10px;text-align:left;font-size:17px}
+.cal-event small {width:44px;color:#485e7d;text-align:center}
+.cal-event b,.cal-event em {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-event em {display:block;color:#888;font:13px Arial}
+.cal-heading.cal-day {color:#414e62;font-size:19px;line-height:44px;background:linear-gradient(#fafafb,#cdccd1);box-shadow:0 1px 2px #0005;z-index:1}
+.cal-hours {flex:1;touch-action:pan-y}
+.cal-hours>div {position:relative;padding-top:12px;height:1104px;overflow:hidden}
+.cal-hour {position:relative;height:45px;line-height:22px;padding-right:276px;color:#888;text-align:right;transform:translateY(-11px)}
+.cal-hour:after {content:"";position:absolute;left:53px;right:0;top:11px;height:21px;border-top:1px solid #ccc;border-bottom:1px dotted #ccc}
+.cal-now {position:absolute;left:50px;right:0;height:1px;background:#df3434;pointer-events:none}
+.cal-now:before {content:"";position:absolute;top:-3px;width:7px;height:7px;border-radius:50%;background:inherit}
+.cal-block {position:absolute;border:1px solid #0004;box-shadow:inset 0 1px #fff7;border-radius:4px;text-align:left;padding-left:4px;overflow:hidden;color:#152844;font-weight:bold}
+.cal-form {height:416px;padding:10px 9px 20px;position:relative;background:repeating-linear-gradient(90deg,#cdd3de,#d2d8e2 5px,#cbd2df 7px);font-size:17px}
+.cal-group {background:#f8f8f8;border:1px solid #aaaeb4;border-radius:9px;box-shadow:inset 0 1px 1px #0002,0 1px #fff9;overflow:hidden;margin-bottom:11px}
+.cal-form h3 {font-size:16px;color:#505c72;text-shadow:0 1px white;margin:17px 10px 8px}
+.cal-group input,.cal-group textarea,.cal-row,.cal-timing {display:flex;align-items:center;text-align:left;width:100%;min-height:43px;padding:0 10px;background:transparent;border:0;font-size:17px;outline:none}
+.cal-group input {height:45px}
+.cal-group input::placeholder,.cal-group textarea::placeholder {color:#aaa}
+.cal-group textarea {height:110px;padding:12px 15px;resize:none}
+.cal-group input+input,.cal-group>*+* {border-top:1px solid #ccc}
+.cal-group .cal-row.cal-more:only-child,.cal-group [name=url] {min-height:39px;height:39px}
+.cal-row span,.cal-timing span {margin-left:auto;color:#415984;overflow-wrap:anywhere;max-width:78%}
+.cal-center {justify-content:center}
+.cal-entry {display:flex;align-items:center}
+.cal-entry strong {width:25px;color:#385783}
+.cal-dot {flex:none;width:13px;height:13px;border:1px solid #0003;border-radius:50%;margin-right:9px;box-shadow:inset 0 1px #fff4}
+.cal-gift {width:16px;height:16px;margin:0 7px 0 -1px;color:#b42715;flex:none}
+.cal-info {flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(#92baff,#104aca);color:white;border:2px solid white;box-shadow:0 1px 3px #777;margin-right:10px;font:bold 27px/15px Arial;padding-bottom:5px}
+.cal-more {position:relative;padding-right:30px}
+.cal-more:after {content:"";position:absolute;right:13px;top:calc(50% - 5px);width:7px;height:7px;border:solid #777;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.cal-group .cal-timing:only-child {display:block;height:89px}
+.cal-timing div {display:flex;line-height:26px}
+.cal-summary {padding:4px 10px;overflow-wrap:anywhere;text-shadow:0 1px white}
+.cal-summary b {display:block;font-size:21px}
+.cal-summary p {margin:5px 0 14px;color:#425672;font-size:15px}
+.cal-delete {color:white;background:linear-gradient(#ed8587,#c32b2d 50%,#ac0000 51%,#cc2020);border:1px solid #842222;box-shadow:0 1px white,inset 0 1px #fff7;border-radius:9px;width:100%;height:44px;font-weight:bold;text-shadow:0 -1px #700}
+.cal-row.cal-highlight,.cal-row:active {background:linear-gradient(#368af6,#245bdd);color:white}
+.cal-highlight span,.cal-row:active span {color:white}
+.cal-switch {margin-left:auto;width:77px;height:28px;border-radius:18px;box-shadow:inset 0 2px 4px #0006;background:linear-gradient(#ccc,white);position:relative}
+.cal-switch:before {content:"";position:absolute;top:8px;right:20px;width:10px;height:10px;border-radius:50%;border:2px solid #888}
+.cal-switch:after {content:"";display:block;width:25px;height:25px;border-radius:50%;background:linear-gradient(#ccc,white);border:1px solid #999;box-shadow:0 1px 3px #0003}
+.cal-switch.on {background:linear-gradient(#184fb8,#4895fe)}
+.cal-switch.on:after {margin-left:auto}
+.cal-switch.on:before {left:23px;width:2px;height:13px;background:white;border:none}
+.cal-form:has(.picker-base) {padding-top:12px}
+.cal-form .picker-base {position:absolute;inset:auto 0 0}
+.cal-form .time-picker>div {width:50px}
+.cal-form .time-picker>div:first-child {width:168px;white-space:nowrap;font-size:23px}
+.cal-form .time-picker>div:only-child {width:270px}
+.cal-form .time-picker>div>div {transform:scaleY(1.06)}
+.cal-form .time-picker small {color:#666;font-size:17px;pointer-events:none}
+.cal-agenda:has(.cal-search) {scroll-snap-type:y proximity}
+.cal-agenda:has(.cal-search):after {content:"";display:block;height:176px}
+.cal-search,.cal-search+* {scroll-snap-align:start}
+.cal-search {height:44px;padding:7px;background:linear-gradient(#d5dce6,#99a9bf)}
+.cal-search input {width:100%;height:30px;padding:0 12px;border-radius:16px;background:white;border:1px solid #8490a3;box-shadow:inset 0 2px 3px #0003,0 1px #fff7}
+.cal-event[hidden] {display:none}
+
+/* SpringBoard folders */
+.folder { min-width:0 }
+.folderLabel {
+  display:block; max-width:76px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+}
+.miniatures {
+  display:grid; grid-template-columns:repeat(3,12px); grid-auto-rows:12px; gap:4px;
+  width:57px; height:57px; margin:0 auto 3px; padding:5px; border-radius:11px;
+  border:2px solid #aaa; background:var(--linen);
+  box-shadow:inset 0 2px 6px #000,0 1px 1px #000b,0 3px 5px #0006;
+}
+#screen .miniatures img {width:12px; height:12px; margin:0; filter:none; -webkit-box-reflect:none}
+#desktop.editing .grouping {
+  background:#171820cc; box-shadow:inset 0 0 0 2px #ddd,0 0 9px white; scale:1.07;
+}
+.folderView {
+  --linen:linear-gradient(#0003,#0003),var(--fabric);
+  position:absolute; inset:0; overflow:hidden; touch-action:none;
+}
+.folderOpen #pages {clip-path:none}
+.folderOpen #pages .icon {translate:0 var(--upperShift)}
+.folderOpen #pages .belowFolder, .folderOpen #dock {translate:0 var(--lowerShift)}
+.folderOpen :is(#pages,#dock) .icon:not(.folderAnchor) {opacity:.32; filter:grayscale(1)}
+.folderOpen .folderAnchor .folderLabel, .folderOpen #dots,
+.folderOpen #dock:before {visibility:hidden}
+.folderOpen #dock {background:none}
+.folderOpen #dock img {-webkit-box-reflect:none}
+.folderOpen .search {opacity:.32; translate:0 var(--upperShift)}
+.folderPanel {
+  --panelShift:var(--upperShift);
+  position:absolute; top:var(--split); width:100%; height:var(--depth);
+  background:var(--linen); box-shadow:inset 0 3px 9px #000b,inset 0 -2px 6px #0006,0 0 0 1px #fff6;
+  transform-origin:top;
+}
+.folderPanel:before {
+  content:""; position:absolute; left:var(--tip); top:-12px; width:26px; height:13px;
+  transform:translateX(-50%); clip-path:polygon(50% 0,100% 100%,0 100%); background:var(--linen);
+}
+.above .folderPanel {--panelShift:0px; transform-origin:bottom}
+.above .folderPanel:before {top:calc(100% - 1px); transform:translateX(-50%) rotate(180deg)}
+.folderPanel input {
+  display:block; width:288px; height:30px; margin:6px auto 2px; padding:0 2px;
+  background:transparent; color:white; border:none; font-size:20px; text-shadow:0 2px 2px black;
+  text-overflow:ellipsis; pointer-events:none;
+}
+.editing .folderPanel input {
+  pointer-events:auto; padding:0 9px; border-radius:7px; background:#fff; color:#222;
+  box-shadow:inset 0 2px 4px #0008,0 1px 1px #fff5; text-shadow:none; outline:none;
+}
+.folderApps {display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:88px; padding:0 7px}
+.folderApps .icon {font-weight:500}
+@media (prefers-reduced-motion:no-preference) {
+  #pages .icon, #dock, #dock .icon {transition:translate .23s ease-out, opacity .23s ease-out}
+  .folderPanel {animation:folderOpen .23s ease-out}
+  @keyframes folderOpen {from {translate:0 calc(0px - var(--panelShift)); scale:1 0; opacity:.4}}
+}
 </style>
   <main>
     <div id="phone">
@@ -3431,6 +3562,830 @@ const media = (() => {
   library();
 }
 </script>
+  <script>// Calendar dates are civil day numbers. Clock values are minutes from midnight.
+const calendar = (() => {
+  const DAY = 1440;
+  const dayOf = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  const dateOf = (day) => {
+    const d = new Date(day * 86400000);
+    return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  };
+  const today = () => dayOf(new Date());
+  const minute = () => new Date().getHours() * 60 + new Date().getMinutes();
+  const range = (n) => Array.from({ length: n }, (_, i) => i);
+  const shortDate = (d) => d.getMonth() + 1 + "月" + d.getDate() + "日";
+  const weekday = (d) => "周" + "日一二三四五六"[d.getDay()];
+  const label = (day) => shortDate(dateOf(day)) + weekday(dateOf(day));
+  const clock = (t) => Math.floor((t % DAY) / 60) + ":" + pad(t % 60);
+  const escape = (value) =>
+    String(value).replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const repeats = ["永不", "每天", "每周", "每两周", "每月", "每年"];
+  const alerts = [
+    "无",
+    "事件发生时",
+    "5 分钟前",
+    "15 分钟前",
+    "30 分钟前",
+    "1 小时前",
+    "2 小时前",
+    "1 天前",
+    "2 天前",
+    "1 周前",
+  ];
+  const offsets = [null, 0, 5, 15, 30, 60, 120, DAY, 2 * DAY, 7 * DAY];
+  const zones = [
+    "上海",
+    "香港",
+    "台北",
+    "东京",
+    "首尔",
+    "新加坡",
+    "伦敦",
+    "巴黎",
+    "纽约",
+    "洛杉矶",
+    "悉尼",
+    "UTC",
+  ];
+  const ids = [
+    "Asia/Shanghai",
+    "Asia/Hong_Kong",
+    "Asia/Taipei",
+    "Asia/Tokyo",
+    "Asia/Seoul",
+    "Asia/Singapore",
+    "Europe/London",
+    "Europe/Paris",
+    "America/New_York",
+    "America/Los_Angeles",
+    "Australia/Sydney",
+    "UTC",
+  ];
+  const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (!ids.includes(local)) {
+    ids.push(local);
+    zones.push(local.split("/").pop());
+  }
+  const formatters = new Map();
+  function localTime(t, zone) {
+    if (zone === local) return t;
+    if (!formatters.has(zone))
+      formatters.set(
+        zone,
+        new Intl.DateTimeFormat("sv-SE", {
+          timeZone: zone,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        }),
+      );
+    const fmt = formatters.get(zone);
+    let ms = t * 60000;
+    for (let i = 0; i < 2; i++) {
+      const [y, m, d, h, min] = fmt.format(new Date(ms)).match(/\d+/g).map(Number);
+      ms += t * 60000 - Date.UTC(y, m - 1, d, h, min);
+    }
+    return ms / 60000 - new Date(ms).getTimezoneOffset();
+  }
+  function occurs(e, day) {
+    const first = Math.floor(e.start / DAY),
+      diff = day - first;
+    if (diff <= 0) return diff === 0;
+    if (e.until && day > e.until) return false;
+    if (e.repeat < 4) return !!e.repeat && diff % [0, 1, 7, 14][e.repeat] === 0;
+    const a = dateOf(first),
+      b = dateOf(day);
+    return a.getDate() === b.getDate() && (e.repeat === 4 || a.getMonth() === b.getMonth());
+  }
+  function instances(events, from, to) {
+    const result = [];
+    for (const e of events) {
+      const first = Math.floor(e.start / DAY),
+        duration = e.end - e.start;
+      const startDay = Math.max(first, from - Math.ceil(duration / DAY) - 1);
+      const last = e.repeat ? to + 1 : Math.min(first, to + 1);
+      for (let day = startDay; day <= last; day++) {
+        if (!occurs(e, day)) continue;
+        const shift = (day - first) * DAY;
+        const convert = (t) => (e.all ? t + shift : localTime(t + shift, e.zone));
+        const start = convert(e.start),
+          end = convert(e.end);
+        if (start < (to + 1) * DAY && end > from * DAY) result.push({ e, start, end });
+      }
+    }
+    return result.sort((a, b) => a.start - b.start);
+  }
+
+  let lastMinute;
+  setInterval(() => {
+    const now = today() * DAY + minute();
+    if (now === lastMinute) return;
+    lastMinute = now;
+    const events = read("calendarEvents", []).filter((e) => e.alert);
+    const due = instances(events, today(), today() + 7).filter(
+      ({ e, start }) => start - offsets[e.alert] === now,
+    );
+    if (due.length) {
+      clickSound("tick");
+      toast(
+        "日历\n" +
+          due
+            .map(({ e }) => e.title)
+            .join("\n")
+            .slice(0, 48),
+      );
+    }
+  }, 1000);
+
+  return function calendar() {
+    const books = read("calendarBooks", [
+      { name: "日历", color: "#91b4e4", visible: true },
+      { name: "生日", color: "#c32d19", visible: true, birthday: true },
+    ]);
+    const events = read("calendarEvents", []);
+    const colors = ["#d84545", "#f28a20", "#e8bd2d", "#64b443", "#91b4e4", "#9461bd", "#966b47"];
+    let selected = today(),
+      view = 2,
+      draft,
+      original,
+      scroll,
+      listRange = 365;
+    app.className = "calendar";
+    const root = document.createElement("section");
+    app.replaceChildren(root);
+    const button = (text, action, cls = "") =>
+      `<button class="${cls}" data-action="${action}">${text}</button>`;
+    const ok = () => button("完成", "done", "cal-ok");
+    const cancel = () => button("取消", "cancel");
+    const dot = (b) =>
+      b.birthday
+        ? '<svg class="cal-gift" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 5h14v9H1zM1 8h14M8 5v9M8 5C-1 3 5-3 8 5C17 3 11-3 8 5Z"/></svg>'
+        : `<i class="cal-dot" style="background:${b.color}"></i>`;
+    const group = (html) => '<div class="cal-group">' + html + "</div>";
+    const row = (name, value, action) =>
+      button(name + "<span>" + value + "</span>", action, "cal-row cal-more");
+    function page(header, content, actions) {
+      root.innerHTML = header + content;
+      root.onclick = (ev) => {
+        const target = ev.target.closest("[data-action]");
+        if (!target) return;
+        const [key, arg] = target.dataset.action.split(":");
+        actions[key]?.(+arg, target);
+      };
+    }
+    function form(title, content, actions, left = cancel(), right = ok()) {
+      const entering = !!$(".cal-body");
+      page(nav(title, left, right), '<div class="cal-form">' + content + "</div>", actions);
+      if (entering && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        root.animate([{ transform: "translateY(100%)" }, {}], { duration: 235, easing: "ease-out" });
+    }
+    function heading(dayMode) {
+      const d = dateOf(selected),
+        y = d.getFullYear(),
+        m = d.getMonth() + 1;
+      const title = dayMode ? week(d) + "，" + y + " " + m + " " + d.getDate() : y + "年" + m + "月";
+      return `<div class="cal-heading ${dayMode ? "cal-day" : ""}">${button("上一" + (dayMode ? "天" : "月"), "move:-1")}${title}${button("下一" + (dayMode ? "天" : "月"), "move:1")}</div>`;
+    }
+    function month(items) {
+      const d = dateOf(selected),
+        first = selected - d.getDate() + 1;
+      const start = first - dateOf(first).getDay();
+      const last = dayOf(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+      const count = Math.ceil((last - start + 1) / 7) * 7;
+      return (
+        heading(false) +
+        '<div class="cal-week">' +
+        [..."日一二三四五六"].map((w) => "<span>周" + w + "</span>").join("") +
+        '</div><div class="cal-grid">' +
+        range(count)
+          .map((i) => {
+            const day = start + i;
+            const classes = [
+              day === today() ? "cal-today" : "",
+              day === selected ? "cal-selected" : "",
+              day < first || day > last ? "cal-muted" : "",
+              items.some((it) => onDay(it, day)) ? "cal-busy" : "",
+            ];
+            return button(dateOf(day).getDate(), "date:" + day, classes.join(" "));
+          })
+          .join("") +
+        "</div>"
+      );
+    }
+    const onDay = ({ start, end }, day) => start < (day + 1) * DAY && end > day * DAY;
+    function agenda(items) {
+      let prev,
+        html = "";
+      for (const { e, start, end } of items) {
+        const day = Math.floor(start / DAY);
+        if (!view && prev !== day)
+          html += `<h4 data-day="${day}">${dateOf(day).getFullYear()}年${label(day)}</h4>`;
+        prev = day;
+        html += button(
+          dot(books[e.book]) +
+            "<small>" +
+            (e.all ? "全天" : clock(start) + "<br>" + clock(end)) +
+            "</small><b>" +
+            escape(e.title) +
+            "<em>" +
+            escape(e.location) +
+            "</em></b>",
+          "event:" + events.indexOf(e),
+          "cal-event",
+        );
+      }
+      if (
+        !view &&
+        events.some((e) => e.repeat && (!e.until || e.until > selected + listRange) && books[e.book].visible)
+      )
+        html += button("显示更多事件", "more", "cal-row");
+      const search = view
+        ? ""
+        : '<div class="cal-search"><input type="search" placeholder="搜索" aria-label="搜索事件"></div>';
+      return '<div class="cal-agenda">' + search + (html || '<div class="cal-empty">无事件</div>') + "</div>";
+    }
+    function timeline(items) {
+      const allDay = items.filter((it) => it.e.all),
+        timed = items.filter((it) => !it.e.all);
+      const lines = range(25)
+        .map((h) => '<div class="cal-hour">' + (h % 24) + ":00</div>")
+        .join("");
+      // Reuse a column as soon as its previous event ends.
+      let ends = [],
+        cluster = [];
+      for (const it of timed) {
+        if (ends.every((end) => end <= it.start)) {
+          ends = [];
+          cluster = [];
+        }
+        const free = ends.findIndex((end) => end <= it.start);
+        it.column = free < 0 ? ends.length : free;
+        ends[it.column] = it.end;
+        cluster.push(it);
+        for (const item of cluster) item.columns = ends.length;
+      }
+      const blocks = timed
+        .map((it) => {
+          const { e, start, end } = it;
+          const top = Math.max(0, start - selected * DAY) * 0.75;
+          const bottom = Math.min(DAY, end - selected * DAY) * 0.75;
+          const width = 264 / it.columns;
+          return `<button class="cal-block" data-action="event:${events.indexOf(e)}" style="top:${top + 12}px;height:${Math.max(15, bottom - top)}px;left:${54 + it.column * width}px;width:${width}px;background:${books[e.book].color}">${escape(e.title)} ${escape(e.location)}</button>`;
+        })
+        .join("");
+      const now =
+        selected === today() ? `<div class="cal-now" style="top:${minute() * 0.75 + 12}px"></div>` : "";
+      return (
+        heading(true) +
+        (allDay.length ? agenda(allDay) : "") +
+        '<div class="cal-hours"><div>' +
+        lines +
+        blocks +
+        now +
+        "</div></div>"
+      );
+    }
+    function move(n) {
+      const d = dateOf(selected);
+      if (view === 2) selected = dayOf(new Date(d.getFullYear(), d.getMonth() + n, 1));
+      else selected += n;
+      draw();
+    }
+    function draw() {
+      const visible = books.filter((b) => b.visible);
+      const title =
+        visible.length === books.length
+          ? "所有日历"
+          : visible.length === 1
+            ? escape(visible[0].name)
+            : visible.length
+              ? "多个日历"
+              : "无日历";
+      const from =
+        view === 2
+          ? selected - 42
+          : view
+            ? selected
+            : Math.min(selected, ...events.map((e) => Math.floor(e.start / DAY)));
+      const to =
+        view === 2
+          ? selected + 42
+          : view
+            ? selected
+            : Math.max(selected + listRange, ...events.map((e) => Math.floor(e.start / DAY)));
+      const items = instances(
+        events.filter((e) => books[e.book].visible),
+        from,
+        to,
+      );
+      const content =
+        view === 2
+          ? month(items) + agenda(items.filter((it) => onDay(it, selected)))
+          : view
+            ? timeline(items)
+            : agenda(items);
+      const tabs = ["列表", "日", "月"]
+        .map((name, i) => button(name, "view:" + i, i === view ? "active" : ""))
+        .join("");
+      page(
+        nav("<span>" + title + "</span>", button("日历", "books"), button("+", "add", "cal-plus")),
+        '<div class="cal-body">' +
+          content +
+          '</div><div class="cal-toolbar">' +
+          button("今天", "today") +
+          "<div>" +
+          tabs +
+          "</div></div>",
+        {
+          books: () => calendars(),
+          add: () => edit(),
+          today: () => {
+            selected = today();
+            scroll = null;
+            draw();
+          },
+          move,
+          date: (n) => {
+            selected = n;
+            draw();
+          },
+          view: (n) => {
+            view = n;
+            draw();
+          },
+          event: (i) => details(events[i]),
+          more: () => {
+            listRange += 365;
+            draw();
+          },
+        },
+      );
+      const surface = $(".cal-grid, .cal-hours");
+      if (surface)
+        surface.onpointerdown = (ev) => {
+          const x = ev.clientX,
+            y = ev.clientY;
+          surface.onpointerup = (end) => {
+            surface.onpointerup = null;
+            const dx = end.clientX - x,
+              dy = end.clientY - y;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 2) move(dx < 0 ? 1 : -1);
+          };
+        };
+      if (view === 1) {
+        const hours = $(".cal-hours");
+        hours.scrollTop = scroll ?? (Math.floor(minute() / 60) - 2) * 45 + 12;
+        hours.onscroll = () => (scroll = hours.scrollTop);
+        hours.ondblclick = (ev) => {
+          if (ev.target.closest("button")) return;
+          const rect = hours.firstChild.getBoundingClientRect();
+          edit(
+            null,
+            Math.max(
+              0,
+              Math.min(
+                1410,
+                Math.floor(
+                  (((ev.clientY - rect.top) * hours.firstChild.offsetHeight) / rect.height - 12) / 22.5,
+                ) * 30,
+              ),
+            ),
+          );
+        };
+      } else if (!view) {
+        const anchor = all(".cal-agenda h4").find((el) => +el.dataset.day >= selected);
+        const list = $(".cal-agenda"),
+          search = $(".cal-search input");
+        list.scrollTop = anchor?.offsetTop ?? 44;
+        search.oninput = () => {
+          const query = search.value.trim().toLowerCase();
+          for (const entry of list.querySelectorAll(".cal-event")) {
+            const e = events[+entry.dataset.action.split(":")[1]];
+            entry.hidden = ![e.title, e.location, e.notes, e.url].join(" ").toLowerCase().includes(query);
+          }
+          for (const heading of list.querySelectorAll("h4")) {
+            let el = heading.nextElementSibling;
+            while (el?.hidden && el.matches(".cal-event")) el = el.nextElementSibling;
+            heading.hidden = !el?.matches(".cal-event");
+          }
+          list.scrollTop = 0;
+        };
+      }
+    }
+
+    function calendars(editing = false) {
+      const any = books.some((b) => b.visible);
+      const entry = (b, i) =>
+        `<div class="cal-entry">${button("<strong>" + (editing ? "" : b.visible ? "✓" : "") + "</strong>" + dot(b) + escape(b.name), "toggle:" + i, "cal-row")}${b.birthday ? "" : button("›", "book:" + i, "cal-info")}</div>`;
+      form(
+        "日历",
+        (editing ? "" : group(button(any ? "隐藏所有日历" : "显示所有日历", "all", "cal-row cal-center"))) +
+          "<h3>我的 iPhone 上</h3>" +
+          group(
+            books.map((b, i) => (b.birthday ? "" : entry(b, i))).join("") +
+              (editing ? button("添加日历", "book:-1", "cal-row") : ""),
+          ) +
+          "<h3>其他</h3>" +
+          group(entry(books[1], 1)),
+        {
+          done: () => {
+            save("calendarBooks", books);
+            editing ? calendars() : draw();
+          },
+          edit: () => calendars(true),
+          all: () => {
+            books.forEach((b) => (b.visible = !any));
+            calendars();
+          },
+          toggle: (i) => {
+            if (editing) {
+              if (i !== 1) bookForm(i);
+              return;
+            }
+            books[i].visible = !books[i].visible;
+            calendars();
+          },
+          book: bookForm,
+        },
+        editing ? "" : button("编辑", "edit"),
+      );
+      function bookForm(i) {
+        const book = {
+          ...(books[i] || { name: "", visible: true, color: colors[books.length % colors.length] }),
+        };
+        const back = () => calendars(editing);
+        const names = ["红色", "橙色", "黄色", "绿色", "蓝色", "紫色", "棕色"];
+        form(
+          i < 0 ? "添加日历" : "编辑日历",
+          group('<input placeholder="日历名称" maxlength="30">') +
+            "<h3>颜色</h3>" +
+            group(
+              colors
+                .map((color, n) =>
+                  button(
+                    dot({ color }) + names[n] + "<span>" + (book.color === color ? "✓" : "") + "</span>",
+                    "color:" + n,
+                    "cal-row",
+                  ),
+                )
+                .join(""),
+            ) +
+            (i > 1 ? button("删除日历", "delete", "cal-delete") : ""),
+          {
+            cancel: back,
+            done: () => {
+              if (!book.name.trim()) return toast("请输入日历名称");
+              if (i < 0) books.push(book);
+              else books[i] = book;
+              save("calendarBooks", books);
+              back();
+            },
+            color: (n) => {
+              book.color = colors[n];
+              all(".cal-row span").forEach((s, j) => (s.textContent = j === n ? "✓" : ""));
+            },
+            delete: () => {
+              if (events.some((e) => e.book === i)) return toast("请先移走日历中的事件");
+              books.splice(i, 1);
+              events.forEach((e) => {
+                if (e.book > i) e.book--;
+              });
+              save("calendarBooks", books);
+              save("calendarEvents", events);
+              back();
+            },
+          },
+        );
+        const field = $(".cal-form input");
+        field.value = book.name;
+        field.oninput = () => (book.name = field.value);
+      }
+    }
+    function details(e) {
+      const start = Math.floor(e.start / DAY);
+      const last = Math.floor((e.end - (e.all ? 1 : 0)) / DAY);
+      const endDate = last !== start ? label(last) + " " : "";
+      const when =
+        dateOf(start).getFullYear() +
+        "年" +
+        label(start) +
+        " " +
+        (e.all
+          ? (endDate ? " – " + endDate : "") + "全天"
+          : clock(e.start) + " – " + endDate + clock(e.end) + " " + zones[ids.indexOf(e.zone)]);
+      const line = (key, value) =>
+        value ? group('<div class="cal-row">' + key + "<span>" + escape(value) + "</span></div>") : "";
+      form(
+        "事件详细信息",
+        '<div class="cal-summary"><b>' +
+          escape(e.title) +
+          "</b>" +
+          escape(e.location) +
+          "<p>" +
+          when +
+          "</p></div>" +
+          line("重复", e.repeat ? repeats[e.repeat] : "") +
+          line("提醒", e.alert ? alerts[e.alert] : "") +
+          line("日历", books[e.book].name) +
+          line("URL", e.url) +
+          line("备注", e.notes),
+        {
+          back: draw,
+          edit: () => edit(e),
+        },
+        button(["列表", "日", "月"][view], "back", "iosBack"),
+        button("编辑", "edit"),
+      );
+    }
+    function edit(e, at) {
+      original = e;
+      const start = selected * DAY + (at ?? (Math.floor(minute() / 60) + 1) * 60);
+      draft = e
+        ? { ...e }
+        : {
+            title: "",
+            location: "",
+            notes: "",
+            url: "",
+            book: Math.max(
+              0,
+              books.findIndex((b) => b.visible && !b.birthday),
+            ),
+            start,
+            end: start + 60,
+            zone: local,
+            all: false,
+            repeat: 0,
+            alert: 0,
+          };
+      editor();
+      if (!e) $(".cal-form input").focus();
+    }
+    function when(e, key, long = false) {
+      const t = e[key] - (e.all && key === "end" ? DAY : 0),
+        day = Math.floor(t / DAY);
+      const date =
+        key === "start" || day !== Math.floor(e.start / DAY) || e.all
+          ? (long ? dateOf(day).getFullYear() + "年" : "") + label(day)
+          : "";
+      return date + (e.all ? "" : "  " + clock(t));
+    }
+    function editor() {
+      const e = draft;
+      const timing = (name, value) => "<div>" + name + "<span>" + value + "</span></div>";
+      const zone = zones[ids.indexOf(e.zone)];
+      const fields =
+        group('<input placeholder="标题" name="title"><input placeholder="位置" name="location">') +
+        group(
+          button(
+            timing("开始", when(e, "start")) +
+              timing("结束", when(e, "end")) +
+              (e.all ? "" : timing("时区", zone)),
+            "time",
+            "cal-timing cal-more",
+          ),
+        ) +
+        group(
+          row("重复", repeats[e.repeat], "repeat") +
+            (e.repeat ? row("结束重复", e.until ? label(e.until) : "永不", "until") : ""),
+        ) +
+        group(row("提醒", alerts[e.alert], "alert")) +
+        (books.length > 2 ? group(row("日历", escape(books[e.book].name), "book")) : "") +
+        group('<input name="url" placeholder="URL">') +
+        group('<textarea name="notes" placeholder="备注"></textarea>') +
+        (original ? button("删除事件", "delete", "cal-delete") : "");
+      form(original ? "编辑事件" : "添加事件", fields, {
+        cancel: () => (original ? details(original) : draw()),
+        done: () => {
+          if (!e.title.trim()) return;
+          if (original) Object.assign(original, e);
+          else events.push(e);
+          books[e.book].visible = true;
+          save("calendarBooks", books);
+          save("calendarEvents", events);
+          selected = Math.floor((e.all ? e.start : localTime(e.start, e.zone)) / DAY);
+          scroll = e.all ? null : ((localTime(e.start, e.zone) % DAY) - 60) * 0.75;
+          draw();
+        },
+        delete: (_, target) => {
+          target.textContent = e.repeat ? "确认删除所有重复事件" : "确认删除事件";
+          target.dataset.action = "confirm";
+        },
+        confirm: () => {
+          events.splice(events.indexOf(original), 1);
+          save("calendarEvents", events);
+          draw();
+        },
+        time: () => timeForm(),
+        alert: () =>
+          choose(
+            "提醒",
+            alerts,
+            e.alert,
+            (n) => {
+              e.alert = n;
+              editor();
+            },
+            editor,
+          ),
+        repeat: () =>
+          choose(
+            "重复",
+            repeats,
+            e.repeat,
+            (n) => {
+              e.repeat = n;
+              if (!n) e.until = null;
+              editor();
+            },
+            editor,
+          ),
+        until: () => timeForm(true),
+        book: () =>
+          choose(
+            "日历",
+            books.map((b) => (b.birthday ? null : b.name)),
+            e.book,
+            (n) => {
+              e.book = n;
+              editor();
+            },
+            editor,
+          ),
+      });
+      const validate = () => ($(".calendar .cal-ok").disabled = !e.title.trim());
+      all(".cal-form [name]").forEach((field) => {
+        field.value = e[field.name];
+        field.oninput = () => {
+          e[field.name] = field.value;
+          validate();
+        };
+      });
+      validate();
+    }
+    function choose(title, options, value, select, back) {
+      form(
+        title,
+        group(
+          options
+            .map((name, i) =>
+              name === null
+                ? ""
+                : button(
+                    escape(name) + "<span>" + (i === value ? "✓" : "") + "</span>",
+                    "pick:" + i,
+                    "cal-row",
+                  ),
+            )
+            .join(""),
+        ),
+        {
+          pick: select,
+          cancel: back,
+        },
+        cancel(),
+        "",
+      );
+    }
+    function timeForm(until = false) {
+      const e = { ...draft };
+      const first = Math.floor(e.start / DAY);
+      let key = until ? "until" : "start";
+      let timed = [e.start % DAY, e.end % DAY];
+      function render() {
+        const line = (k, title) =>
+          button(title + "<span></span>", k, "cal-row" + (key === k ? " cal-highlight" : ""));
+        const rows = until
+          ? button("永不", "never", "cal-row" + (!e.until ? " cal-highlight" : "")) + line("until", "日期")
+          : line("start", "开始") +
+            line("end", "结束") +
+            button('全天<i class="cal-switch ' + (e.all ? "on" : "") + '"></i>', "all", "cal-row") +
+            (e.all ? "" : button("时区<span>" + zones[ids.indexOf(e.zone)] + "</span>", "zone", "cal-row"));
+        form(until ? "结束重复" : "开始与结束", group(rows) + '<div class="picker-base"></div>', {
+          cancel: editor,
+          done: () => {
+            draft = e;
+            editor();
+          },
+          start: () => {
+            key = "start";
+            render();
+          },
+          end: () => {
+            key = "end";
+            render();
+          },
+          never: () => {
+            e.until = null;
+            draft = e;
+            editor();
+          },
+          until: () => {
+            e.until ??= first + 30;
+            render();
+          },
+          zone: () =>
+            choose(
+              "时区",
+              zones,
+              ids.indexOf(e.zone),
+              (n) => {
+                e.zone = ids[n];
+                render();
+              },
+              render,
+            ),
+          all: () => {
+            if (!e.all) {
+              timed = [e.start % DAY, e.end % DAY];
+              e.start -= timed[0];
+              e.end = Math.ceil(e.end / DAY) * DAY;
+            } else {
+              e.start += timed[0];
+              e.end += timed[1] - DAY;
+              if (e.end <= e.start) e.end += DAY;
+            }
+            e.all = !e.all;
+            render();
+          },
+        });
+        const update = () => {
+          if (until) {
+            $('[data-action="until"] span').textContent = e.until
+              ? dateOf(e.until).getFullYear() + "年" + label(e.until)
+              : "";
+            return;
+          }
+          for (const k of ["start", "end"])
+            $('[data-action="' + k + '"] span').textContent = when(e, k, true);
+        };
+        update();
+        const t = until ? (e.until ?? first + 30) * DAY : e[key] - (e.all && key === "end" ? DAY : 0);
+        const day = Math.floor(t / DAY),
+          base = until ? first : day - 366;
+        const wheel = pickerWheels($(".cal-form .picker-base"), () => {
+          const next = base + date();
+          if (until) {
+            e.until = next;
+            $('[data-action="never"]').classList.remove("cal-highlight");
+          } else {
+            const value = next * DAY + (e.all ? (key === "end" ? DAY : 0) : hour() * 60 + minutes[min()]);
+            if (key === "start") {
+              e.end += value - e.start;
+              e.start = value;
+              if (e.until && e.until < next) e.until = next;
+            } else e.end = Math.max(e.start + (e.all ? DAY : 5), value);
+          }
+          update();
+        });
+        const date = wheel(
+          "日期",
+          range(until ? Math.max(1830, day - first + 366) : 733).map((i) => {
+            const d = dateOf(base + i);
+            return (
+              (until || e.all ? d.getFullYear() + "年" : "") +
+              shortDate(d) +
+              " <small>" +
+              weekday(d) +
+              "</small>"
+            );
+          }),
+          day - base,
+        );
+        if (until || e.all) return;
+        // Include neighboring turns so 00 sits between 55 and 05.
+        function cyclic(name, values, index) {
+          const readIndex = wheel(name, Array(9).fill(values).flat(), values.length * 4 + index);
+          return () => readIndex() % values.length;
+        }
+        const hour = cyclic("小时", range(24), Math.floor((t % DAY) / 60));
+        const minutes = range(12).map((n) => n * 5);
+        if (!minutes.includes(t % 60)) minutes.push(t % 60);
+        minutes.sort((a, b) => a - b);
+        const min = cyclic("分钟", minutes.map(pad), minutes.indexOf(t % 60));
+      }
+      render();
+    }
+    let previous = today();
+    const refresh = setInterval(() => {
+      if (!$(".cal-body")) return;
+      if (previous !== today()) {
+        if (selected === previous) selected = today();
+        previous = today();
+        draw();
+      } else if ($(".cal-now")) $(".cal-now").style.top = minute() * 0.75 + 12 + "px";
+    }, 10000);
+    cleanup = () => clearInterval(refresh);
+    draw();
+  };
+})();
+</script>
   <script>// Fictional, fixed quotes for the offline simulator.
 const stockCatalog = [
   ["AAPL","苹果","Apple Inc.",189.42,1.23,"2.94T","52.3M",29.4],
@@ -4000,10 +4955,6 @@ pages.onpointerup = pages.onpointercancel = pages.onlostpointercapture = (e) => 
   const turn = e.type === "pointerup" && (Math.abs(dx) >= 100 || flick);
   go(turn ? page - Math.sign(dx) : page);
 };
-desktop.onclick = (e) => {
-  let b = e.target.closest(".icon");
-  if (b && !desktop.classList.contains("editing") && (!e.detail || !swiped || !pages.contains(b))) launch(+b.dataset.id);
-};
 const pad = (n) => String(n).padStart(2, "0"),
   showTime = (h,m,lockScreen=false) => (read("h24",true)?pad(h):(lockScreen?"":h<12?"上午":"下午")+(h%12||12))+":"+pad(m),
   time = (d,locked=false) => showTime(d.getHours(),d.getMinutes(),locked),
@@ -4220,15 +5171,14 @@ $("#home").onclick = () => {
 };
 function launch(i, initialNumber = "") {
   clickSound("open");
+  const r = springboard?.origin(i) ?? desktop.getBoundingClientRect();
   springboard?.record(i);
   cleanup?.();
   cleanup = null;
   active = i;
   app.className = "";
   app.hidden = false;
-  let b = $('#desktop [data-id="' + i + '"]'),
-    r = b.getBoundingClientRect(),
-    s = app.getBoundingClientRect();
+  const s = app.getBoundingClientRect();
   app.style.transformOrigin =
     Math.min(90,Math.max(10,((r.left + r.width / 2 - s.left) / s.width) * 100)) +
     "% " +
@@ -4448,55 +5398,6 @@ function reminders() {
   };
   draw();
 }
-function calendar() {
-  let date = new Date();
-  function draw() {
-    let y = date.getFullYear(),
-      m = date.getMonth(),
-      first = new Date(y, m, 1).getDay(),
-      count = new Date(y, m + 1, 0).getDate();
-    app.innerHTML =
-      nav("日历", "<button>今天</button>") +
-      `<div class="calendar"><div class="month"><button>◀</button>${y}年${
-        m + 1
-      }月<button>▶</button></div><div class="days">${[..."日一二三四五六"]
-        .map((x) => "<b>" + x + "</b>")
-        .join("")}${"<span></span>".repeat(first)}${Array.from(
-        { length: count },
-        (_, i) =>
-          '<button class="' +
-          (date.getDate() === i + 1
-            ? "current"
-            : new Date(y, m, i + 1).toDateString() === new Date().toDateString()
-            ? "today"
-            : "") +
-          '">' +
-          (i + 1) +
-          "</button>"
-      ).join("")}</div><p>${m + 1}月${date.getDate()}日　${week(
-        date
-      )}</p><p>无日程</p></div>`;
-    $("nav button").onclick = () => {
-      date = new Date();
-      draw();
-    };
-    all(".month button").forEach(
-      (b, i) =>
-        (b.onclick = () => {
-          date = new Date(y, m + (i ? 1 : -1), 1);
-          draw();
-        })
-    );
-    all(".days button").forEach(
-      (b) =>
-        (b.onclick = () => {
-          date.setDate(+b.textContent);
-          draw();
-        })
-    );
-  }
-  draw();
-}
 const alarms = read("alarms", []);
 const tones = ["马林巴琴", "木琴", "声纳", "钟声", "无"];
 const alarmIcon = '<path d="M6 8Q1 7 6 3Q10 0 12 3M20 3Q23 0 27 3Q31 7 26 8" fill="currentColor"/><circle cx="16" cy="18" r="12"/><path d="M16 9v9H9"/>';
@@ -4583,9 +5484,7 @@ document.addEventListener("pointerdown", () => {
   if (alarms.some(a => a.enabled || a.snoozed)) enableSound();
 }, {once:true});
 
-// Five visible rows, with the selected value centered under the glass.
-function timePicker(container, h, m, duration = false) {
-  const half = !duration && !read("h24", true);
+function pickerWheels(container, onChange) {
   const frame = document.createElement("div");
   frame.className = "time-picker";
   container.append(frame);
@@ -4608,10 +5507,12 @@ function timePicker(container, h, m, duration = false) {
     col.onscroll = () => {
       const next = current();
       if (next === selected) return;
-      if (selected !== undefined) clickSound("tick");
+      const changed = selected !== undefined;
+      if (changed) clickSound("tick");
       selected = next;
       col.setAttribute("aria-valuenow", next);
-      col.setAttribute("aria-valuetext", values[next]);
+      col.setAttribute("aria-valuetext", col.children[next].textContent);
+      if (changed) onChange?.();
     };
     col.onkeydown = e => {
       if (!["ArrowUp","ArrowDown","Home","End"].includes(e.key)) return;
@@ -4640,6 +5541,12 @@ function timePicker(container, h, m, duration = false) {
     set(start);
     return current;
   }
+  return wheel;
+}
+// Five visible rows, with the selected value centered under the glass.
+function timePicker(container, h, m, duration = false) {
+  const half = !duration && !read("h24", true);
+  const wheel = pickerWheels(container);
   const ampm = half && wheel("上午或下午", ["上午","下午"], +(h >= 12));
   const hour = wheel("小时", Array.from({length: half ? 12 : 24}, (_, i) => half ? i+1 : i),
     half ? (h+11)%12 : h, duration ? "小时" : "");
@@ -6661,14 +7568,123 @@ springboard = (() => {
   const grids = all("#pages .grid:not(.search)");
   const buttons = all("#desktop .icon");
   const ids = buttons.map(b => +b.dataset.id);
-  let order = read("iconOrder", ids);
-  if (!Array.isArray(order) || order.length !== ids.length || !ids.every(i => order.includes(i))) order = ids;
+  const containers = [...grids, dock];
+  const tools = {name:"工具", apps:[14,13,16,17,10]};
+  const layout = loadLayout();
+
+  function loadLayout() {
+    const stored = read("iconOrder", null);
+    // Older versions stored two fixed pages followed by four Dock entries.
+    if (Array.isArray(stored) && stored.length === ids.length && ids.every(id => stored.includes(id)))
+      return [stored.slice(0,16), stored.slice(16,22), stored.slice(22)];
+    const rows = stored?.pages;
+    if (Array.isArray(rows) && rows.length === 3 &&
+        rows.every((row,i) => Array.isArray(row) && row.length <= (i === 2 ? 4 : 16))) {
+      const items = rows.flat();
+      const valid = items.every(item => ids.includes(item) ||
+        (typeof item?.name === "string" && Array.isArray(item.apps) &&
+         item.apps.length >= 2 && item.apps.length <= 12));
+      const apps = items.flatMap(item => item?.apps ?? item);
+      if (valid && apps.length === ids.length && ids.every(id => apps.includes(id))) return rows;
+    }
+    const rest = ids.filter(i => !tools.apps.includes(i));
+    return [rest.slice(0,16), [tools,...rest.slice(16,-4)], rest.slice(-4)];
+  }
+
+  function folderIcon(folder) {
+    const button = document.createElement("button");
+    button.className = "icon folder";
+    button.setAttribute("aria-label", folder.name + "，文件夹");
+    button.innerHTML = '<span class="miniatures"></span><span class="folderLabel"></span>';
+    for (const id of folder.apps.slice(0,9))
+      button.firstChild.append(buttons[id].querySelector("img").cloneNode());
+    button.lastChild.textContent = folder.name;
+    return button;
+  }
+  let opened;
   function arrange() {
-    order.forEach((id, i) => (i < 16 ? grids[0] : i < 22 ? grids[1] : dock).append(buttons[id]));
+    containers.forEach((container,i) => {
+      container.replaceChildren(...layout[i].map(item => item.apps ? folderIcon(item) : buttons[item]));
+    });
+    if (opened) positionIcons();
+    tick();
+  }
+  function commit() {
+    arrange();
+    save("iconOrder",{pages:layout});
   }
   arrange();
 
-  let press, edgeTimer;
+  function positionIcons() {
+    const {row,index} = opened;
+    const end = 4 * (Math.floor(index/4) + 1);
+    if (row !== 2) {
+      [...grids[row].children].forEach((button,i) => button.classList.toggle("belowFolder", i>=end));
+    }
+    containers[row].children[index].classList.add("folderAnchor");
+  }
+  function closeFolder() {
+    if (!opened) return;
+    opened.field.blur();
+    opened.overlay.remove();
+    desktop.classList.remove("folderOpen");
+    desktop.style.removeProperty("--upperShift");
+    desktop.style.removeProperty("--lowerShift");
+    desktop.querySelectorAll(".folderAnchor,.belowFolder").forEach(b => b.classList.remove("folderAnchor","belowFolder"));
+    opened = null;
+    pages.inert = dock.inert = $("#dots").inert = false;
+    swiped = false;
+  }
+  function openFolder(folder) {
+    const row = layout.findIndex(items => items.includes(folder));
+    const index = layout[row].indexOf(folder);
+    const height = 36 + Math.ceil(folder.apps.length/4)*88;
+    const above = row === 2;
+    // Leave part of the Dock visible when the last row moves up.
+    const seam = above ? 391 : 108+88*Math.floor(index/4);
+    const top = above ? seam-height : Math.min(seam,412-height);
+    desktop.style.setProperty("--upperShift", (top-seam)+"px");
+    desktop.style.setProperty("--lowerShift", (top+height-seam)+"px");
+    const overlay = document.createElement("div");
+    overlay.className = "folderView" + (above ? " above" : "");
+    overlay.innerHTML = '<div class="folderPanel"><input aria-label="文件夹名称" maxlength="18"><div class="folderApps"></div></div>';
+    const panel = overlay.firstChild, field = panel.firstChild;
+    overlay.style.setProperty("--tip", (41.5+79*(index%4))+"px");
+    overlay.style.setProperty("--split",top+"px");
+    overlay.style.setProperty("--depth",height+"px");
+    field.value = folder.name;
+    field.readOnly = !editing();
+    field.onfocus = () => field.select();
+    field.onkeydown = e => { if (e.key==="Enter" && !e.isComposing) field.blur(); };
+    field.onblur = () => {
+      const name = field.value.trim() || folder.name;
+      field.value = name;
+      if (name === folder.name) return;
+      folder.name = name;
+      commit();
+    };
+    panel.lastChild.append(...folder.apps.map(id => buttons[id]));
+    opened = {folder,overlay,field,top,height,row,index};
+    positionIcons();
+    desktop.classList.add("folderOpen");
+    pages.inert = dock.inert = $("#dots").inert = true;
+    desktop.append(overlay);
+    tick();
+  }
+  function locate(button) {
+    const source = button.closest(".folderApps") ? opened.folder.apps : layout[containers.indexOf(button.parentElement)];
+    const from = [...button.parentElement.children].indexOf(button);
+    return {source, from, item:source[from]};
+  }
+  desktop.onclick = e => {
+    const b = e.target.closest(".icon");
+    if (opened && e.target.closest(".folderView") && !e.target.closest(".folderPanel")) return closeFolder();
+    if (!b || (e.detail && swiped && pages.contains(b))) return;
+    if (b.classList.contains("folder")) openFolder(locate(b).item);
+    else if (!editing()) launch(+b.dataset.id);
+  };
+
+  let press, edgeTimer, mergeTimer;
   const editing = () => desktop.classList.contains("editing");
   const scale = () => screen.getBoundingClientRect().width / 320;
   const available = () => lock.hidden && !$("#shutdown,.alarm-alert");
@@ -6676,9 +7692,10 @@ springboard = (() => {
     if (!press) return;
     clearTimeout(press.timer);
     clearTimeout(edgeTimer);
+    clearTimeout(mergeTimer);
     press.ghost?.remove();
     press.button.classList.remove("lifted");
-    desktop.querySelector(".destination")?.classList.remove("destination");
+    desktop.querySelector(".destination")?.classList.remove("destination","grouping");
     press = null;
   }
   function lift() {
@@ -6687,6 +7704,7 @@ springboard = (() => {
     swipe = null;
     swiped = true;
     desktop.classList.add("editing");
+    if (opened) opened.field.readOnly = false;
     const r = p.button.getBoundingClientRect();
     p.dx = (r.left - p.x) / scale();
     p.dy = (r.top - p.y) / scale();
@@ -6704,6 +7722,16 @@ springboard = (() => {
     const left = (x-rect.left)/scale(), top = (y-rect.top)/scale();
     p.ghost.style.left = left+p.dx+"px";
     p.ghost.style.top = top+p.dy+"px";
+    const column = Math.max(0,Math.min(3,Math.floor((left-2)/79)));
+    const rowAt = start => Math.max(0,Math.min(3,Math.floor((top-start)/88)));
+    if (opened) {
+      const {top:y,height,folder} = opened;
+      if (top >= y-5 && top <= y+height+5 && left>=0 && left<=320) {
+        target(p, folder.apps, Math.min(folder.apps.length-1,rowAt(y+36)*4+column));
+        return;
+      }
+      closeFolder();
+    }
     const edge = left < 13 && page === 2 ? 1 : left > 307 && page === 1 ? 2 : 0;
     if (edge !== p.edge) {
       clearTimeout(edgeTimer);
@@ -6713,18 +7741,36 @@ springboard = (() => {
         moveIcon(x,y);
       }, 480);
     }
-    const column = Math.max(0,Math.min(3,Math.floor(left/80)));
-    const row = Math.max(0,Math.min(3,Math.floor((top-24)/88)));
-    p.to = top >= 390 ? 22+column : Math.min(21,(page-1)*16+row*4+column);
-    if (left<0 || left>320 || top<20 || top>480) p.to = p.from;
-    desktop.querySelector(".destination")?.classList.remove("destination");
-    if (p.from!==p.to) buttons[order[p.to]].classList.add("destination");
+    if (left<0 || left>320 || top<20 || top>480 || (!page && top<390))
+      return target(p,null);
+    const inDock = top >= 390;
+    const list = layout[inDock ? 2 : page-1];
+    const slot = inDock ? column : rowAt(25)*4+column;
+    const centerY = inDock ? 429 : 61+88*Math.floor(slot/4);
+    const centered = Math.abs(left-41.5-79*column)<26 && Math.abs(top-centerY)<26;
+    target(p,list,Math.min(slot,list.length),centered && slot<list.length);
+  }
+  function target(p,list,index,centered=false) {
+    if (p.list===list && p.index===index && p.centered===centered) return;
+    clearTimeout(mergeTimer);
+    desktop.querySelector(".destination")?.classList.remove("destination","grouping");
+    Object.assign(p,{list,index,centered,merge:false});
+    const item = list?.[index];
+    if (item == null || item===p.item) return;
+    const container = containers[layout.indexOf(list)] || $(".folderApps");
+    const button = container.children[index];
+    button.classList.add("destination");
+    if (!centered || p.item.apps || !layout.includes(list) || item.apps===p.source || item.apps?.length>=12) return;
+    mergeTimer = setTimeout(() => {
+      p.merge = true;
+      button.classList.add("grouping");
+    },350);
   }
   desktop.addEventListener("pointerdown", e => {
     const button = e.target.closest(".icon");
     if (!e.isPrimary || e.button || !button || button.closest(".search") || !available()) return;
     clearPress();
-    press = {button, id:e.pointerId, x:e.clientX, y:e.clientY, from:order.indexOf(+button.dataset.id)};
+    press = {button, id:e.pointerId, x:e.clientX, y:e.clientY, ...locate(button)};
     if (editing()) {
       lift();
       e.stopPropagation();
@@ -6735,19 +7781,52 @@ springboard = (() => {
   },true);
   desktop.addEventListener("pointermove",e => {
     if (press?.id !== e.pointerId) return;
-    if (press.ghost) moveIcon(e.clientX,e.clientY);
+    if (press.ghost) {
+      if (Math.hypot(e.clientX-press.x,e.clientY-press.y)>5*scale()) press.moved = true;
+      moveIcon(e.clientX,e.clientY);
+    }
     else if (Math.hypot(e.clientX-press.x,e.clientY-press.y)>7*scale()) clearPress();
   },true);
   function drop(e) {
     if (press?.id !== e.pointerId) return;
-    const {from,to,ghost} = press;
+    const {source,from,item,list,index,merge,ghost,moved} = press;
     clearPress();
-    if (!ghost || e.type!=="pointerup" || from===to) return;
-    order = order.slice();
-    if ((from>=22)!==(to>=22)) [order[from],order[to]]=[order[to],order[from]];
-    else order.splice(to,0,order.splice(from,1)[0]);
-    arrange();
-    save("iconOrder",order);
+    if (!ghost || e.type!=="pointerup") return;
+    if (!moved) {
+      if (item.apps) openFolder(item);
+      return;
+    }
+    if (!list || (list===source && index===from)) return;
+    const dest = list[index];
+    if (list === source && opened) {
+      source.splice(from,1);
+      source.splice(index,0,item);
+      commit();
+      $(".folderApps").replaceChildren(...source.map(id => buttons[id]));
+      return;
+    }
+    const parent = layout.find(row => row.some(entry => entry.apps===source));
+    let folder;
+    if (merge) {
+      folder = dest.apps ? dest : {name:"文件夹",apps:[dest]};
+      folder.apps.push(item);
+      list[index] = folder;
+      source.splice(from,1);
+    } else if (list!==source && (list.length === (list===layout[2] ? 4 : 16) ||
+        (dest!=null && !parent && (source===layout[2] || list===layout[2])))) {
+      // A full page has no spare slot. Swap only when that cannot nest folders.
+      const slot = Math.min(index,list.length-1);
+      if (parent && list[slot].apps) return toast("请拖到空位或应用上");
+      [source[from],list[slot]] = [list[slot],item];
+    } else {
+      source.splice(from,1);
+      list.splice(index,0,item);
+    }
+    if (parent && source.length===1)
+      parent[parent.findIndex(entry => entry.apps===source)] = source[0];
+    closeFolder();
+    commit();
+    if (folder) openFolder(folder);
   }
   desktop.addEventListener("pointerup",drop,true);
   desktop.addEventListener("pointercancel",drop,true);
@@ -6935,21 +8014,36 @@ springboard = (() => {
     homeTimer=null;
     if ($("#notifications")) { closeCenter(); return true; }
     if ($("#recentTray")) { closeTray(); return true; }
+    if (opened) { clearPress(); closeFolder(); return true; }
     if (editing()) { clearPress(); desktop.classList.remove("editing"); swiped=false; return true; }
     return false;
   }
   function reset() {
     dismiss();
+    closeFolder();
+    desktop.classList.remove("editing");
+    swiped = false;
     clearPress();
   }
   window.addEventListener("keydown", e => {
-    if (!$("#recentTray,#notifications") && !editing()) return;
+    if (!$("#recentTray,#notifications") && !editing() && !opened) return;
     if (e.key==="Escape") dismiss();
+    else if (opened) {
+      if (["ArrowLeft","ArrowRight"].includes(e.key)) e.stopImmediatePropagation();
+      return;
+    }
     else if (editing() && ["ArrowLeft","ArrowRight"].includes(e.key)) go(page+(e.key==="ArrowLeft"?-1:1));
     else if (e.key==="Enter" || e.key==="Tab" || e.key===" ") return;
     e.stopImmediatePropagation();
   },true);
-  return {record, reset, dismiss, pressHome};
+  function origin(id) {
+    if (buttons[id].isConnected) return buttons[id].getBoundingClientRect();
+    for (const [i,row] of layout.entries()) {
+      const index = row.findIndex(item => item.apps?.includes(id));
+      if (index>=0) return containers[i].children[index].getBoundingClientRect();
+    }
+  }
+  return {record, reset, dismiss, pressHome, origin};
 })();
 </script>
 </html>
